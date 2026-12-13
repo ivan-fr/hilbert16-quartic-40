@@ -1,0 +1,771 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=23.5mm,top=24mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,verbatim}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=tealaccent,
+  urlcolor=navy,
+  pdftitle={Forty Hyperbolic Limit Cycles in a Planar Quartic Vector Field},
+  pdfauthor={Ivan Besevic}
+]{hyperref}
+
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{crimson}{HTML}{A61C3C}
+\definecolor{tealaccent}{HTML}{006D77}
+\definecolor{slate}{HTML}{4A5568}
+
+% Running headers (clean journal style)
+\makeatletter
+\def\@oddhead{\normalfont\footnotesize\color{slate}\textsc{Forty Hyperbolic Limit Cycles in a Planar Quartic Vector Field}\hfil\thepage}
+\let\@evenhead\@oddhead
+\let\@oddfoot\@empty
+\makeatother
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Notation macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\def\UrlBreaks{\do\/\do-\do_\do.}
+
+\numberwithin{equation}{section}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\LARGE\bfseries Forty Hyperbolic Limit Cycles in a Planar Quartic\\[4pt] Vector Field\par}
+  \vspace{10pt}
+  {\large Ivan Be\v{s}evi\'{c}\par}
+  \vspace{3pt}
+  {\small Independent Researcher\quad$\cdot$\quad
+    \href{https://orcid.org/0009-0004-4124-1465}{ORCID: 0009-0004-4124-1465}\par}
+  \vspace{4pt}
+  {\small\color{slate} 13 December 2026\par}
+\end{center}
+
+\vspace{4pt}
+\begin{quote}\small
+\noindent\textbf{Abstract.}
+We establish the lower bound $H(4)\ge 40$ for the quartic Hilbert number in the second part of Hilbert's sixteenth problem, realized by planar polynomial vector fields of degree \emph{exactly} four. Starting from a near-Hamiltonian cubic seed possessing thirty hyperbolic limit cycles distributed across five period annuli, we introduce a quintic Hamiltonian perturbation $\delta P_5(Uw)$ coupled with a cubic divergence perturbation $\frac{5}{4}\varepsilon\delta B_3(Uw)$. On the five fixed annuli of the seed, the degree-four terms remain negligible, preserving all thirty original limit cycles; at radial distance of order $\delta^{-1}$, the quintic term competes with the leading quartic part of the seed Hamiltonian and creates a sixth period annulus supporting ten additional hyperbolic limit cycles.
+
+We prove two complementary results. First, a two-scale asymptotic existence theorem shows that for all sufficiently small $\delta>0$, suitable arbitrarily small $\eta$, and all sufficiently small $\varepsilon>0$, the resulting quartic field admits at least forty distinct hyperbolic limit cycles. Second, we fix concrete parameter values $\delta=10^{-240}$, $\eta=0$, and $\varepsilon=10^{-120}$ and transfer certified first-order flux and derivative bounds directly to the exact Poincar\'e return map on forty enlarged annular strips. This yields an explicit quartic witness over $\Q(\sqrt{d})$ with at least twenty attracting and twenty repelling hyperbolic limit cycles whose primitive transverse Floquet multipliers satisfy $|\log\mu|>10^{-168}$. Replacing $\sqrt{d}$ by a $220$-digit rational truncation $r_d\in\Q$ with $0<d-r_d^2<10^{-220}$ preserves all forty strips and yields an explicit purely rational planar quartic vector field over $\Q[x,y]$ realizing $H(4)\ge 40$. All finite algebraic, interval-arithmetic, quadrature, and combinatorial steps are independently reproduced in Python (FLINT/Arb/mpmath), Julia, and Lean~4.
+
+\medskip
+\noindent\textbf{MSC 2020:} 34C07, 34C05, 34C23, 37G15, 65G20.\\
+\noindent\textbf{Keywords:} Hilbert's 16th problem; quartic vector fields; hyperbolic limit cycles; Poincar\'e return map; Abelian integrals; computer-assisted proof; interval arithmetic.
+\end{quote}
+
+\vspace{4pt}
+\hrule
+\vspace{8pt}
+
+% =============================================================================
+\section{Introduction and Historical Context}
+\label{sec:intro}
+% =============================================================================
+
+The second part of Hilbert's sixteenth problem~\cite{Hilbert1900} asks for the maximum number $H(n)$ of limit cycles (isolated periodic orbits) that a planar polynomial vector field
+\begin{equation}
+  \dot{x} = P(x,y), \qquad \dot{y} = Q(x,y), \qquad \max(\deg P, \deg Q) \le n,
+  \label{eq:poly_vf}
+\end{equation}
+can possess, together with their possible relative configurations. Although the finiteness of the number of limit cycles for any individual planar polynomial vector field was established independently by Ilyashenko~\cite{Ilyashenko1991} and \'Ecalle~\cite{Ecalle1992}, the uniform finiteness of $H(n)$ remains open for every $n\ge 2$. Research has therefore progressed in parallel along analytic upper-bound programmes for restricted classes and constructive lower bounds for $H(n)$.
+
+For large degree $n$, Christopher and Lloyd~\cite{ChristopherLloyd1995} proved that $H(n)$ grows at least as fast as $c\,n^2\log n$; see also the survey of Li~\cite{Li2003} for the historical development of bifurcations of planar polynomial vector fields. For low degrees, concrete lower bounds are obtained by unfolding non-degenerate or reversible centers, perturbing near-Hamiltonian period annuli via Abelian integrals, or combining rigorous numerical enclosures with Poincar\'e-map arguments. In degree $n=4$ (quartic systems), notable verified lower bounds include:
+\begin{itemize}
+  \item $H(4)\ge 22$ by Christopher~\cite{Christopher2005}, obtained via global and local limit-cycle bifurcations from centers;
+  \item $H(4)\ge 28$ by Prohens and Torregrosa~\cite{ProhensTorregrosa2019}, obtained via simultaneous degenerate Hopf bifurcations from symmetric Darboux reversible centers;
+  \item $H(4)\ge 30$ by degree inclusion ($H(3)\le H(4)$) from the rational cubic construction of Gerko~\cite{Gerko2026} ($H(3)\ge 30$) and its certified cubic continuation in~\cite{Besevic2026Cubic}, which distributes thirty hyperbolic limit cycles across five period annuli.
+\end{itemize}
+Because any cubic vector field is trivially a polynomial vector field of degree at most four, achieving genuine progress in degree four requires constructing quartic vector fields of \emph{exact} degree four that exploit the higher-degree monomials to generate limit cycles beyond the cubic seed.
+
+In this paper we introduce a two-scale perturbation mechanism that adds ten hyperbolic limit cycles at radial scale $\delta^{-1}$ to the thirty fixed-scale hyperbolic limit cycles of the cubic seed~\cite{Besevic2026Cubic}, establishing
+\begin{equation*}
+  H(4) \ge 40
+\end{equation*}
+for vector fields of exact degree four. The key geometric idea is transparent. The unperturbed Hamiltonian $H = H_2 + H_3 - Q_4$ of the cubic seed is quartic and proper, with strictly positive leading homogeneous quartic form $Q_4$. Adding a homogeneous quintic term $\delta P_5(Uw)$ to the Hamiltonian generates a quartic Hamiltonian contribution $J\nabla(\delta P_5\circ U)$ together with a cubic-divergence dissipative contribution $\varepsilon\delta\,w\,B_3(Uw)/4$. For small $\delta>0$, the perturbation is negligible on any fixed compact subset of the plane---including all five fixed-scale period annuli of the cubic seed---while in the rescaled variable $z=\delta Uw$ the rescaled Hamiltonian converges to $K_*(z)=-r^4 q(\theta)+r^5 P(\theta)$. The level curves $K_*=-t^4$ form a sixth, nested period annulus at distance $\Theta(\delta^{-1})$ from the origin, spatially disjoint from all thirty fixed-scale cycles. Choosing the angular harmonics of $P$ and $B$ so that the limiting normalized flux $G(X_*)$ undergoes ten alternating sign changes with uniformly bounded-away slopes yields ten additional hyperbolic limit cycles (five attracting and five repelling), for a total of forty.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_h4_progression.pdf}
+  \caption{Context and cycle architecture for $H(4)\ge 40$. (a)~Selected proven lower bounds on the quartic Hilbert number $H(4)$ from Christopher~\cite{Christopher2005} ($22$, exact degree~$4$), Prohens and Torregrosa~\cite{ProhensTorregrosa2019} ($28$, exact degree~$4$), the cubic constructions of Gerko~\cite{Gerko2026} and Be\v{s}evi\'{c}~\cite{Besevic2026Cubic} ($30$, degree $\le 4$ by inclusion), and the present work ($40$, exact degree~$4$). (b)~Distribution of the $40$ certified hyperbolic limit cycles across all six period annuli, separated into $30$ fixed-scale cycles ($|z|<10^{-219}$) and $10$ remote-scale cycles ($|z|>0.005$), with exact balance of $20$ attracting and $20$ repelling orbits.}
+  \label{fig:progression}
+\end{figure}
+
+Beyond an asymptotic existence proof with unspecified small parameters (Theorem~\ref{thm:existence}), we eliminate all unquantified smallness assumptions by setting $\delta=10^{-240}$, $\eta=0$, and $\varepsilon=10^{-120}$ and proving a quantitative Poincar\'e return-map transfer lemma (Section~\ref{sec:return}). On every one of the forty enlarged annular collars, the normalized return displacement error is below $10^{-73}$ and the normalized log-multiplier error is below $10^{-60}$, well below the certified flux thresholds ($>10^{-58}$) and slope thresholds ($>10^{-44}$). This certifies forty distinct hyperbolic limit cycles ($20$ attracting, $20$ repelling, primitive Floquet multiplier $|\log\mu|>10^{-168}$) for a single explicit quartic vector field over $\Q(\sqrt{d})$ (Theorem~\ref{thm:explicit}). Finally, replacing $\sqrt{d}$ in the linear map $U$ by a $220$-digit rational truncation $r_d\in\Q$ introduces perturbations smaller than $10^{-95}$, preserving all forty strips and yielding an explicit purely rational quartic vector field over $\Q[x,y]$ (Theorem~\ref{thm:rational}). Figure~\ref{fig:progression} summarizes the historical progression and the six-annulus cycle distribution.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:main} states our three main theorems precisely. Section~\ref{sec:construction} constructs the two-scale quartic family and analyzes its phase-portrait geometry. Section~\ref{sec:return} proves the quantitative Poincar\'e return-map and hyperbolicity criterion. Section~\ref{sec:fixed} certifies the thirty fixed-scale strips and their gradient/regularity domains. Section~\ref{sec:remote} proves the analytic strip bounds, exponential quadrature error, Taylor polynomial enclosures, and uniform derivative certification on the ten remote strips, completing the proofs of Theorems~\ref{thm:existence} and~\ref{thm:explicit}. Section~\ref{sec:rational} proves Theorem~\ref{thm:rational} for the purely rational witness over $\Q$. Section~\ref{sec:repro} documents the three-language verification pipeline and its exact logical scope. Appendix~\ref{app:data} records the exact decimal inputs.
+
+% =============================================================================
+\section{Statement of Main Theorems}
+\label{sec:main}
+% =============================================================================
+
+Let $w=(x,y)\in\R^2$, let $J(a,b)=(-b,a)$ denote the standard symplectic rotation, and let $p,k,g,d,u,v,b,L,N,X,Y,T,C\in\Q$ and the eleven remote constants $(a_1,\dots,a_6,b_1,\dots,b_4,h)\in\Q^{11}$ be the exact finite decimals listed in Appendix~\ref{app:data} (stored verbatim in \texttt{data/params.txt} and \texttt{data/remote.txt}). Define the linear map
+\begin{equation}
+  Uw = (\sqrt{d}\,x,\; y - px),
+  \label{eq:U_map}
+\end{equation}
+using the positive square root $\sqrt{d}>0$, and define the polynomial Hamiltonian and dissipation seed
+\begin{align}
+  H_2(w) &= x^2 - b y^2, &
+  H_3(w) &= u x^3 + v x^2 y + y^3, \nonumber\\
+  Q_4(w) &= \big((y-px)(y-kx) - d x^2\big)^2 + g^2 x^2 (y-px)^2, &
+  H(w) &= H_2(w) + H_3(w) - Q_4(w), \label{eq:seed_H}\\
+  D_2(w) &= X x^2 + Y x y + T y^2, &
+  \Psi(w) &= \frac{C}{2} + \frac{Lx+Ny}{3} + \frac{D_2(w)}{4}. \label{eq:seed_Psi}
+\end{align}
+In polar coordinates $z=(z_1,z_2)=r(\cos\theta,\sin\theta)$, let $P(\theta)$ and $B(\theta)$ be the trigonometric polynomials in the ordered odd-harmonic basis
+\begin{equation}
+  (\cos\theta,\; \sin\theta,\; \cos 3\theta,\; \sin 3\theta,\; \cos 5\theta,\; \sin 5\theta)
+  \label{eq:harmonic_basis}
+\end{equation}
+with coefficients $(a_1,\dots,a_6)$ for $P$ and $(b_1,\dots,b_4)$ (first four basis entries) for $B$. Set
+\begin{equation}
+  P_5(z) = r^5 P(\theta), \qquad B_3(z) = r^3 B(\theta),
+  \label{eq:P5_B3}
+\end{equation}
+which are homogeneous polynomials of degrees $5$ and $3$ in $(z_1,z_2)$, respectively. For parameters $\delta>0$, $\eta\in\R$, and $\varepsilon>0$, define the perturbed Hamiltonian $K_\delta(w)=H(w)+\delta P_5(Uw)$ and the planar polynomial vector field
+\begin{equation}
+  \dot{w} = X_{\delta,\eta,\varepsilon}(w) := J\nabla K_\delta(w)
+    + \varepsilon\, w\Big(\Psi(w) + \frac{\eta}{2} + \frac{\delta}{4} B_3(Uw)\Big).
+  \label{eq:main_vf}
+\end{equation}
+
+\begin{theorem}[Two-scale existence]
+\label{thm:existence}
+For all sufficiently small $\delta>0$, there exist arbitrarily small values of $\eta\in\R$ such that for every sufficiently small $\varepsilon>0$, the planar polynomial vector field~\eqref{eq:main_vf} has degree exactly four and possesses at least forty pairwise distinct hyperbolic limit cycles: thirty on five fixed-scale period annuli of $H$ and ten on a sixth period annulus at radial scale $\delta^{-1}$.
+\end{theorem}
+
+\begin{theorem}[Explicit quartic witness over $\Q(\sqrt{d})$]
+\label{thm:explicit}
+Fix the concrete parameter values
+\begin{equation}
+  \delta = 10^{-240}, \qquad \eta = 0, \qquad \varepsilon = 10^{-120}.
+  \label{eq:explicit_params}
+\end{equation}
+Then the single explicit planar quartic vector field $X_{\delta,0,\varepsilon}$ over $\Q(\sqrt{d})$ (whose expanded components each have $14$ nonzero terms, recorded in \texttt{data/field.tsv}) has degree exactly four and possesses at least forty pairwise distinct hyperbolic limit cycles: twenty attracting and twenty repelling, distributed across the six period annuli as Pocket~($10$), Outer~($12$), Merged~($5$), Cap~($2$), Far~($1$), and Remote~($10$). Each selected limit cycle is contained in one of the forty enlarged annular strips of \texttt{data/strips.tsv}, all $\binom{40}{2}=780$ pairs are pairwise disjoint ($480$ separated by energy, $300$ by spatial scale), and every primitive transverse Floquet multiplier $\mu$ satisfies
+\begin{equation}
+  \mu > 0 \qquad\text{and}\qquad |\log\mu| > 10^{-168}.
+  \label{eq:multiplier_bound}
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Explicit purely rational witness over $\Q$]
+\label{thm:rational}
+Let $r_d\in\Q$ be the explicit $220$-digit decimal truncation of $\sqrt{d}$ stored in \texttt{data/sqrt\_d\_rat.txt}, satisfying $\frac{1}{5}<r_d<\frac{1}{4}$ and $0<d-r_d^2<10^{-220}$. Define $U_r w=(r_d x,\,y-px)$, $K_{\delta,r}=H+\delta P_5\circ U_r$, and the purely rational planar quartic vector field
+\begin{equation}
+  \dot{w} = X^{\Q}_{\delta,0,\varepsilon}(w) := J\nabla K_{\delta,r}(w)
+    + \varepsilon\, w\Big(\Psi(w) + \frac{\delta}{4} B_3(U_r w)\Big)
+  \label{eq:rational_vf}
+\end{equation}
+with $\delta=10^{-240}$ and $\varepsilon=10^{-120}$. Then $X^{\Q}_{\delta,0,\varepsilon}\in\Q[x,y]^2$ has $28$ nonzero rational terms ($10$ of degree~$4$, recorded in \texttt{data/field-rational.tsv}), has degree exactly four, and preserves all forty enlarged strips, all $780$ pairwise separations, the $(20,20)$ attracting/repelling stability assignment, and the hyperbolicity bound~\eqref{eq:multiplier_bound}.
+\end{theorem}
+
+\begin{corollary}
+\label{cor:H4}
+The quartic Hilbert number satisfies $H(4)\ge 40$, realized by an explicit planar polynomial vector field of exact degree four with rational coefficients.
+\end{corollary}
+
+\begin{remark}
+Neither Theorem~\ref{thm:explicit} nor Theorem~\ref{thm:rational} claims that these forty limit cycles exhaust the periodic orbits of the field; they establish a rigorous lower bound of forty distinct hyperbolic limit cycles.
+\end{remark}
+
+% =============================================================================
+\section{Construction of the Two-Scale Quartic Vector Field}
+\label{sec:construction}
+% =============================================================================
+
+\subsection{Polynomiality, exact degree, and first-order energy return}
+
+For every integer $m\in\{3,5\}$ and odd integer $1\le j\le m$, the polar functions $r^m\cos(j\theta)$ and $r^m\sin(j\theta)$ are respectively the real and imaginary parts of $(z_1+iz_2)^j (z_1^2+z_2^2)^{(m-j)/2}$. Consequently, $P_5(z)$ is a homogeneous polynomial of degree~$5$ and $B_3(z)$ is a homogeneous polynomial of degree~$3$ in $z=(z_1,z_2)$. Since $U$ is linear and invertible ($d>0$), $K_\delta = H + \delta P_5\circ U$ has degree~$5$ and $J\nabla K_\delta$ has degree at most~$4$.
+
+To confirm that~\eqref{eq:main_vf} has degree \emph{exactly} four for every $\delta>0$ and $\varepsilon>0$, compute its divergence directly using Euler's homogeneous function theorem ($w\cdot\nabla f = k f$ for homogeneous $f$ of degree $k$):
+\begin{equation}
+  \operatorname{div} X_{\delta,\eta,\varepsilon}(w)
+  = \varepsilon\Big(C + Lx + Ny + D_2(w) + \eta + \frac{5}{4}\delta B_3(Uw)\Big).
+  \label{eq:divergence}
+\end{equation}
+The exact coefficients $(b_1,\dots,b_4)$ in \texttt{data/remote.txt} are not all zero, so $B_3(Uw)$ is a nonzero homogeneous cubic polynomial. Because the divergence of any planar cubic vector field has degree at most two, the degree-four homogeneous component of $X_{\delta,\eta,\varepsilon}$ cannot vanish identically.
+
+On any regular periodic oval $\gamma$ of the unperturbed Hamiltonian $K_\delta$, let $\Omega$ denote the planar disk enclosed by $\gamma$. Differentiating $K_\delta$ along~\eqref{eq:main_vf} shows that the coefficient of $\varepsilon$ in the first-return energy displacement is, up to the fixed orientation of the period annulus, the line integral $\oint_\gamma \big(f\dd y - g_*\dd x\big)$ of the perturbing field $(f,g_*)$. By Green's theorem and~\eqref{eq:divergence}, this Abelian integral equals the area integral over $\Omega$ of the divergence density
+\begin{equation}
+  D_{\delta,\eta}(w) := C + Lx + Ny + D_2(w) + \eta + \frac{5}{4}\delta B_3(Uw).
+  \label{eq:div_density}
+\end{equation}
+
+\subsection{Differential-form splitting and multi-scale geometry}
+
+Let $\om = x\dd y - y\dd x$ denote the standard radial $1$-form. Because $J\nabla K_\delta \cdot \nabla K_\delta = 0$ and $\om(J\nabla K_\delta) = x\partial_x K_\delta + y\partial_y K_\delta$, the vector field~\eqref{eq:main_vf} is everywhere tangent to the kernel of the $1$-form
+\begin{equation}
+  \dd K_\delta - \varepsilon\Big(\Psi + \frac{\eta}{2} + \frac{\delta}{4}B_3\circ U\Big)\om.
+  \label{eq:pfaff_form}
+\end{equation}
+This Pfaffian formulation is central to our quantitative transfer in Sections~\ref{sec:return}--\ref{sec:rational}. On each spatial scale, multiplying~\eqref{eq:pfaff_form} by an appropriate positive constant separates it into the form $\dd E - \varepsilon\alpha$, where $E$ is the \emph{unperturbed} local energy coordinate ($H_\lambda$ on the fixed scale, $K_*$ on the remote scale) and the small Hamiltonian correction is absorbed into $\alpha$ as an \emph{exact differential} proportional to $\varepsilon^{-1}\dd(\text{correction})$. Absorbing the Hamiltonian correction into $\alpha$ keeps the reference annular charts and all their geometric derivative estimates completely unchanged at the explicit parameter values~\eqref{eq:explicit_params}, while contributing zero to $\dd\alpha$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_phase_portrait.pdf}
+  \caption{Multi-scale Hamiltonian phase portrait computed directly from the exact parameters in Appendix~\ref{app:data}. (a)~Global fixed-scale level curves of $H(x,y)=H_2+H_3-Q_4$ showing the Outer and Merged bands ($12+5$ cycles), the Cap band ($H\in[37.6,110]$, $2$ cycles), the saddle separatrix at $H\approx 118.95$, the twin upper centers ($H\approx 742$), and the transverse sections (crimson). (b)~Zoom near the origin saddle $(0,0)$ showing the separating rectangle $[-0.04,0.04]\times[0,0.12]$ (teal dash-dot, where $H>0$ on top and sides), the Pocket center ($H\approx -3.14\times 10^{-5}$), the Pocket period annulus ($10$ cycles), and the section $x=0, y\in(0.05,0.07)$. (c)~The sixth period annulus in rescaled coordinates $z=\delta Uw$ governed by $K_*(z)=-r^4 q(\theta)+r^5 P(\theta)=-t^4$: the $10$ alternating attracting (navy) and repelling (crimson) limit cycles at $X_*=1,\dots,10$ bracketed by the $11$ dotted level curves $t_j$, cleanly separated from all $30$ fixed-scale cycles compressed inside $|z|<10^{-219}$.}
+  \label{fig:phase_portrait}
+\end{figure}
+
+Figure~\ref{fig:phase_portrait} displays the resulting multi-scale phase-portrait architecture computed directly from the exact repository coefficients in Appendix~\ref{app:data}. On the fixed scale (panels~(a)--(b)), the unperturbed Hamiltonian $H$ organizes five period annuli: \emph{Pocket} (enclosed inside the separating rectangle $[-0.04,0.04]\times[0,0.12]$ around the negative center at $H\approx -3.145\times 10^{-5}$), \emph{Outer} and \emph{Merged} (large global ovals passing outside and inside the origin saddle), \emph{Cap} ($H\in[37.6,110]$ below the figure-eight saddle at $H\approx 118.95$), and \emph{Far} (at coordinate scale $10^{18}$, $H\in[-10^{73},-10^{71}]$). On the remote scale $z=\delta Uw$ (panel~(c)), the quintic-quartic Hamiltonian $K_*=-r^4 q+r^5 P$ forms ten nested ovals in $0.005<r<0.042$, while the entire fixed-scale portrait (including Far) shrinks into $|z|<10^{-219}$.
+
+% =============================================================================
+\section{Quantitative Poincar\'e Return-Map and Hyperbolicity Criterion}
+\label{sec:return}
+% =============================================================================
+
+To certify limit cycles and their hyperbolicity at concrete numerical values of $(\delta,\varepsilon)$ without invoking qualitative small-parameter limits, we establish a self-contained quantitative transfer lemma for an arbitrary annular collar.
+
+Consider a $C^2$ chart $F:[0,l]\times[a_- - \rho,\, a_+ + \rho]\to\R^2$, $F=F(s,E)$, periodic in $s$ with period $l>0$ (a positive integer multiple traversal of a primitive periodic orbit is permitted), oriented by the Hamiltonian flow $J\nabla E$ with negative Jacobian $\det(F_s,F_E)<0$. Assume the energy collar margin satisfies $\rho\ge 10^{-24}$. Given a $1$-form $\dd E - \varepsilon\alpha$ with $\varepsilon=10^{-120}$ and a reference $1$-form $\alpha_0$, write their pullbacks as
+\begin{equation}
+  F^*\alpha = A(s,E)\dd s + B(s,E)\dd E, \quad
+  \dd\alpha = D\dd x\wedge\dd y, \quad
+  K := A_E - B_s = D(F)\det(F_E,F_s),
+  \label{eq:pullback_def}
+\end{equation}
+and use subscript $0$ for the corresponding reference quantities ($A_0,B_0,D_0,K_0$). Notice that $\det(F_E,F_s)=-\det(F_s,F_E)>0$, and define the reference first-order flux and its derivative
+\begin{equation}
+  I_0(E) := \int_0^l A_0(s,E)\dd s, \qquad I_0'(E) = \int_0^l K_0(s,E)\dd s.
+  \label{eq:I0_def}
+\end{equation}
+
+\begin{lemma}[Quantitative return-map transfer]
+\label{lem:return}
+Suppose that on the enlarged collar $[0,l]\times[a_- - 10^{-24},\, a_+ + 10^{-24}]$ the chart and $1$-forms satisfy the uniform bounds in Table~\ref{tab:collar_bounds} together with the perturbation bounds
+\begin{equation}
+  |\alpha - \alpha_0| < 10^{-80}, \qquad |D - D_0| < 10^{-80},
+  \label{eq:pert_80}
+\end{equation}
+and set $\varepsilon=10^{-120}$. Then:
+\begin{enumerate}
+  \item Every trajectory of $\ker(\dd E - \varepsilon\alpha)$ starting at $(0,u)$ with $u\in[a_-,a_+]$ remains in the enlarged collar for all $s\in[0,l]$, with $|E(s)-u|\le b_* := 4\cdot 10^{16}\varepsilon < 10^{-24}$.
+  \item The energy return displacement $\Delta(u):=E(l)-u$ has the same sign as
+  \begin{equation}
+    \Phi(u) := \frac{\Delta(u)}{\varepsilon} - \int_u^{u+\Delta(u)} B(0,v)\dd v,
+    \qquad\text{which satisfies}\qquad
+    |\Phi(u) - I_0(u)| < 10^{-73}.
+    \label{eq:disp_err}
+  \end{equation}
+  In particular, if $I_0(a_-)$ and $I_0(a_+)$ have opposite signs and $\min(|I_0(a_-)|,|I_0(a_+)|)>10^{-58}$, then the return map admits a fixed point $u_*\in(a_-,a_+)$.
+  \item At any fixed point $u_*\in(a_-,a_+)$, the positive return derivative $M:=\frac{\partial E(l)}{\partial u}(u_*)$ satisfies
+  \begin{equation}
+    \left|\frac{\log M}{\varepsilon} - I_0'(u_*)\right| < 10^{-60}.
+    \label{eq:mult_err}
+  \end{equation}
+  In particular, if $|I_0'(E)|>10^{-44}$ on $[a_-,a_+]$, then the periodic orbit through $(0,u_*)$ is hyperbolic, its stability (attracting if $I_0'<0$, repelling if $I_0'>0$) is uniquely determined by the sign of $I_0'$, and if the chart traverses the primitive periodic orbit $m\ge 1$ times, the primitive transverse Floquet multiplier $\mu=M^{1/m}>0$ satisfies
+  \begin{equation}
+    |\log\mu| > \frac{\varepsilon(10^{-44}-10^{-60})}{m}.
+    \label{eq:prim_mult}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{table}[t]
+  \centering
+  \caption{Uniform upper bounds assumed on each enlarged annular collar $[0,l]\times[a_- - 10^{-24}, a_+ + 10^{-24}]$ in Lemma~\ref{lem:return}.}
+  \label{tab:collar_bounds}
+  \small
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    Quantity & $l$ & $|F_s|$ & $|F_E|$ & $|\partial_E\log|\det(F_E,F_s)||$ & $|\alpha|$ & $|D|,\;|\nabla D|$ \\
+    \midrule
+    Upper bound & $10^6$ & $2$ & $10^8$ & $10^{19}$ & $10^{10}$ & $10^8$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{proof}
+From Table~\ref{tab:collar_bounds} and~\eqref{eq:pullback_def}, we have pointwise on the enlarged collar
+\begin{equation*}
+  |A| \le |\alpha|\,|F_s| \le 2\cdot 10^{10}, \qquad
+  |B| \le |\alpha|\,|F_E| \le 10^{18}, \qquad
+  |K| \le |D|\,|F_E|\,|F_s| \le 2\cdot 10^{16} < 10^{17},
+\end{equation*}
+and similarly for the energy derivative of $K$:
+\begin{equation*}
+  |K_E| \le |F_E|\,|F_s|\big(|\nabla D|\,|F_E| + |D|\,|\partial_E\log|\det(F_E,F_s)||\big)
+  \le 2\cdot 10^8(10^{16} + 10^{27}) < 10^{36}.
+\end{equation*}
+Since $\varepsilon=10^{-120}$, we have $\varepsilon|B|\le 10^{-102}<\frac{1}{2}$, so $1-\varepsilon B > \frac{1}{2} > 0$. Because the chart is negatively oriented by $J\nabla E$, the kernel of $\dd E - \varepsilon\alpha$ advances in increasing $s$ according to the scalar ODE
+\begin{equation}
+  \frac{\dd E}{\dd s} = \frac{\varepsilon A(s,E)}{1 - \varepsilon B(s,E)}.
+  \label{eq:scalar_ode}
+\end{equation}
+The right-hand side is bounded in modulus by $2\varepsilon|A|\le 4\cdot 10^{10}\varepsilon$. By a standard first-exit estimate, starting at $E(0)=u\in[a_-,a_+]$, the solution stays in $[a_- - b_*, a_+ + b_*]$ for all $s\in[0,l]$ with
+\begin{equation*}
+  b_* = 4\cdot 10^{10}\cdot l\,\varepsilon = 4\cdot 10^{16}\varepsilon = 4\cdot 10^{-104} < 10^{-24}.
+\end{equation*}
+
+To prove~(2), differentiate $\int_u^{E(s)} B(s,v)\dd v$ with respect to $s$ and use~\eqref{eq:scalar_ode} in the form $E'(s)(1-\varepsilon B(s,E(s))) = \varepsilon A(s,E(s))$:
+\begin{align*}
+  \frac{\dd}{\dd s}\left(\frac{E(s)-u}{\varepsilon} - \int_u^{E(s)} B(s,v)\dd v\right)
+  &= A(s,E(s)) - \int_u^{E(s)} B_s(s,v)\dd v \\
+  &= A(s,u) + \int_u^{E(s)} \big(A_E(s,v) - B_s(s,v)\big)\dd v \\
+  &= A(s,u) + \int_u^{E(s)} K(s,v)\dd v.
+\end{align*}
+Integrating over $s\in[0,l]$ and using periodicity $B(l,\cdot)=B(0,\cdot)$ yields the exact identity
+\begin{equation}
+  \Phi(u) = \frac{\Delta(u)}{\varepsilon} - \int_u^{u+\Delta(u)} B(0,v)\dd v
+  = \int_0^l A(s,u)\dd s + \int_0^l\int_u^{E(s)} K(s,v)\dd v\dd s.
+  \label{eq:disp_exact}
+\end{equation}
+Since $\Phi(u) = \varepsilon^{-1}\int_u^{u+\Delta(u)}(1-\varepsilon B(0,v))\dd v$ and $1-\varepsilon B>0$, $\Phi(u)$ has the exact sign of $\Delta(u)$. Subtracting $I_0(u)=\int_0^l A_0(s,u)\dd s$ and applying~\eqref{eq:pert_80} and $|E(s)-u|\le b_*$ gives
+\begin{equation*}
+  |\Phi(u) - I_0(u)| \le l\big(|F_s|\cdot 10^{-80} + 10^{17}b_*\big)
+  \le 10^6\big(2\cdot 10^{-80} + 4\cdot 10^{-87}\big) < 10^{-73}.
+\end{equation*}
+Opposite signs of $I_0$ at $a_\pm$ with magnitude exceeding $10^{-58}$ therefore force opposite signs of $\Delta(a_\pm)$, giving a fixed point $u_*\in(a_-,a_+)$ by the intermediate value theorem.
+
+To prove~(3), differentiate the right-hand side of~\eqref{eq:scalar_ode} with respect to $E$ along a periodic solution $E(s)$ with $E(0)=E(l)=u_*$:
+\begin{align*}
+  \frac{\partial}{\partial E}\left(\frac{\varepsilon A}{1-\varepsilon B}\right)
+  &= \frac{\varepsilon A_E}{1-\varepsilon B} + \frac{\varepsilon^2 A B_E}{(1-\varepsilon B)^2}
+   = \frac{\varepsilon(A_E - B_s)}{1-\varepsilon B}
+     + \frac{\varepsilon(B_s + E' B_E)}{1-\varepsilon B} \\
+  &= \frac{\varepsilon K}{1-\varepsilon B}
+     - \frac{\dd}{\dd s}\log\!\big(1-\varepsilon B(s,E(s))\big),
+\end{align*}
+where we substituted $\varepsilon A/(1-\varepsilon B)=E'(s)$. Integrating over $s\in[0,l]$, the total derivative vanishes by periodicity of $B$ and $E(s)$, yielding the exact variational formula
+\begin{equation}
+  \frac{\log M}{\varepsilon} = \int_0^l \frac{K(s,E(s))}{1 - \varepsilon B(s,E(s))}\dd s.
+  \label{eq:logM_exact}
+\end{equation}
+Writing
+\begin{equation*}
+  \frac{K(s,E(s))}{1-\varepsilon B} - K_0(s,u_*)
+  = \big(K(s,u_*) - K_0(s,u_*)\big)
+    + \big(K(s,E(s)) - K(s,u_*)\big)
+    + \frac{\varepsilon B\, K(s,E(s))}{1-\varepsilon B},
+\end{equation*}
+each term is bounded uniformly using $|D-D_0|<10^{-80}$, $|K_E|<10^{36}$, $|E(s)-u_*|\le b_*$, and $1-\varepsilon B>\frac{1}{2}$:
+\begin{equation*}
+  \left|\frac{\log M}{\varepsilon} - I_0'(u_*)\right|
+  \le 10^6\big(2\cdot 10^8\cdot 10^{-80} + 10^{36} b_* + 2\varepsilon\cdot 10^{18}\cdot 10^{17}\big)
+  < 10^{-60}.
+\end{equation*}
+Hence $|I_0'(E)|>10^{-44}$ on $[a_-,a_+]$ implies $|\log M| > \varepsilon(10^{-44}-10^{-60})$ with sign matching $I_0'$. Because an orientation-preserving one-dimensional return map cannot have nontrivial periodic points of higher period, any fixed point of an $m$-fold iterate is a fixed point of the primitive return map, whose derivative $\mu>0$ satisfies $M=\mu^m$, giving~\eqref{eq:prim_mult}.
+\end{proof}
+
+% =============================================================================
+\section{Thirty Hyperbolic Cycles on the Fixed Scale}
+\label{sec:fixed}
+% =============================================================================
+
+\subsection{The five seed period annuli and global regularity}
+
+The fixed-scale input comes from the certified cubic seed of~\cite{Besevic2026Cubic}, obtained by continuation from Gerko's cubic vector field~\cite{Gerko2026}. Table~\ref{tab:fixed_families} summarizes the five period annuli, their transverse sections, energy intervals, initial flux signs, and certified counts of sign changes.
+
+\begin{table}[t]
+  \centering
+  \caption{The five fixed-scale period annuli of the unperturbed Hamiltonian $H=H_2+H_3-Q_4$ (thirty cycles in total: $15$ attracting, $15$ repelling).}
+  \label{tab:fixed_families}
+  \small
+  \begin{tabular}{@{}lclrrr@{}}
+    \toprule
+    Family & Range of $H$ & Section $(x,\;y\text{-range})$ & Sign & Cycles & (A, R) \\
+    \midrule
+    Pocket & $[-8\cdot 10^{-6},\,-7.8125\cdot 10^{-9}]$ & $0,\;(0.05,\,0.07)$ & $+$ & $10$ & $(5,5)$ \\
+    Outer  & $[-1,\,-7.8125\cdot 10^{-9}]$ & $0,\;(0.85,\,1.5)$ & $+$ & $12$ & $(6,6)$ \\
+    Merged & $[2\cdot 10^{-9},\,10^{-4}]$ & $0,\;(0.85,\,1.5)$ & $+$ & $5$ & $(3,2)$ \\
+    Cap    & $[37.6,\,110]$ & $10,\;(15,\,16)$ & $+$ & $2$ & $(1,1)$ \\
+    Far    & $[-10^{73},\,-10^{71}]$ & $0,\;10^{18}(0.5,\,4)$ & $-$ & $1$ & $(0,1)$ \\
+    \midrule
+    \textbf{Total (fixed)} & & & & \textbf{30} & \textbf{(15, 15)} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{proposition}[Global regularity and critical-point isolation]
+\label{prop:regularity}
+The Hamiltonian $H=H_2+H_3-Q_4$ is proper on $\R^2$ and has exactly seven real critical points: the saddle at the origin $(0,0)$ ($H=0$), one negative-energy center inside $(-0.04,0.04)\times(0,0.12)$ with $-1<H<-8\cdot 10^{-6}$, and five positive-energy critical points whose heights all lie in $(10^{-4},37.6)\cup(110,\infty)$. On the boundary of the rectangle $[-0.04,0.04]\times[0,0.12]$, $H\ge 0$ (strictly positive on top and sides, and strictly positive on $y=0$ except at $(0,0)$), separating the Pocket and Outer components.
+\end{proposition}
+
+\begin{proof}
+Since $Q_4$ is a sum of two squares vanishing only at $w=0$ ($d,g>0$), $H(w)\to -\infty$ as $|w|\to\infty$, so $H$ is proper. On $x=0$, $H_x(0,y)=2(p+k)y^3$ with $p+k>0$, so $(0,0)$ is the sole critical point on the $y$-axis. For $x\neq 0$, write $H(x,y)=\sum_{n=2}^4 x^n f_n(s)$ with slope $s=y/x$. The critical equations $H_x/x=0$ and $H_y/x=0$ are linear in $(1,x,x^2)$ with coefficient rows $(n f_n - s f_n')_{n=2}^4$ and $(f_n')_{n=2}^4$. Their cross product $(A(s),E(s),F(s))$ must be proportional to $(1,x,x^2)$ unless both rows are linearly dependent. Exact rational elimination in \texttt{python/critical.py} (via FLINT) and independently via an exact rational Sturm sequence in \texttt{julia/sections.jl} certifies $\deg(E^2-AF)=8$ and $\gcd(E^2-AF,A)=1$, ruling out dependence and isolating all six real simple roots of $E^2-AF=0$. Evaluating $x=E(s)/A(s)$, $y=xs$, and $H(x,y)$ confirms the stated height enclosures. Finally, the boundary positivity on $[-0.04,0.04]\times[0,0.12]$ and strict monotonicity of $H$ along all five transverse sections are certified both by interval subdivisions (\texttt{python/sections.py}) and by exact rational Bernstein coefficients (\texttt{julia/sections.jl}).
+\end{proof}
+
+\subsection{Scaled collars, moment bounds, and perturbation budgets}
+
+Introduce scaled coordinates $\xi=\lambda w$, with $\lambda=10^{-18}$ for the Far annulus and $\lambda=1$ for the four remaining fixed-scale annuli. Set
+\begin{equation*}
+  H_\lambda(\xi) = \lambda^2 H_2(\xi) + \lambda H_3(\xi) - Q_4(\xi), \qquad
+  \Psi_\lambda(\xi) = \frac{\lambda^2 C}{2} + \frac{\lambda(L\xi_1+N\xi_2)}{3} + \frac{D_2(\xi)}{4}.
+\end{equation*}
+Multiplying the pulled-back Pfaffian form~\eqref{eq:pfaff_form} (at $\eta=0$) by $\lambda^4$ yields $\dd E - \varepsilon\alpha$ with
+\begin{equation}
+  E = H_\lambda, \qquad
+  \alpha_0 = \Psi_\lambda\,\om_\xi, \qquad
+  \alpha - \alpha_0 = \frac{\delta}{4\lambda} B_3(U\xi)\,\om_\xi
+    - \frac{\delta}{\lambda\varepsilon}\,\dd\big(P_5(U\xi)\big),
+  \label{eq:fixed_split}
+\end{equation}
+where $\om_\xi = \xi_1\dd\xi_2 - \xi_2\dd\xi_1$. Because the second term in $\alpha-\alpha_0$ is exact, the density correction is simply
+\begin{equation*}
+  D - D_0 = \frac{5\delta}{4\lambda} B_3(U\xi).
+\end{equation*}
+
+In the existence proof (Theorem~\ref{thm:existence}), on any fixed compact enlargement of the five annular bands, $K_\delta\to H$ in $C^2$ as $\delta\to 0$, so the implicit function theorem continues all $35$ level ovals of \texttt{data/levels.tsv} uniformly as angular graphs, preserving all $35$ strict first-order integral signs (replayed by the integer arc verifiers \texttt{python/verify.py} and \texttt{julia/verify.jl}) for all sufficiently small $\delta>0$.
+
+For the explicit witness (Theorem~\ref{thm:explicit}) at $\delta=10^{-240}$, $\varepsilon=10^{-120}$, we verify the hypotheses of Lemma~\ref{lem:return} on the $30$ central energy strips $(h_*,r_*)$ recorded in \texttt{data/centers.tsv} (with initial interval $[h_*-r_*,h_*+r_*]$ and enlarged collar $[h_*-2r_*,h_*+2r_*]$, where $10^{-24}<r_*<1.1\cdot 10^{-19}$):
+\begin{itemize}
+  \item \emph{Certified flux and derivative bounds:} Independent Python/Arb (\texttt{python/hyperbolic.py}) and Julia (\texttt{julia/hyperbolic.jl}) contour and variational solvers certify
+  \begin{equation}
+    \pm\sigma I_0(h_*\pm r_*) > 10^{-58}, \qquad
+    \sigma I_0'(E) > 10^{-39} \quad (|E - h_*| \le r_*),
+    \label{eq:fixed_moments}
+  \end{equation}
+  where $\sigma\in\{\pm 1\}$ is the sign at the upper original level.
+  \item \emph{Collar geometry:} Bernstein gradient covers (\texttt{python/cover.py}, \texttt{julia/cover.jl}) certify $|\nabla H_\lambda|>10^{-6}$ on the selected bands and $|\nabla H_\lambda|>10^{-4}$ outside coordinate radius $10$. Flowing from each unit-speed central contour along $V=\nabla H_\lambda/|\nabla H_\lambda|^2$ for time $E-h_*$ gives $|V|<10^6$ and $\|DV\|<10^{17}$ via the Hessian bound $2(12\cdot 29 a^2 + 36a + 4)$ at radii $a=10,101$. Since each central curve lies within coordinate radius $100+10^{-79}$, the drift is $<1/2$, $|F_s|\le\exp(2r_*\cdot 10^{17})<2$, $|F_E|=|V|<10^6<10^8$, and $|\partial_E\log|\det(F_E,F_s)||=|\operatorname{div}V|\le 2\cdot 10^{17}<10^{19}$. Each contour consists of at most $500$ monotone graph arcs of length $\le 5\cdot 202$, so $l\le 500\cdot 5\cdot 202 < 10^6$. A generic vertical line crosses each quartic level curve at most four times, so the traversal multiplicity satisfies $m\le 4\cdot 500 = 2000$.
+  \item \emph{Perturbation bounds:} On the box $|\xi|_\infty\le 101$, we have $|\alpha_0|<10^9$ and $|D_0|,|\nabla D_0|<10^7$. Because the row sums of $U$ are bounded by $1$ and $2$, the sums of absolute coefficients of $P_5\circ U$ and $B_3\circ U$ are at most $p_5=2\cdot 3^5$ and $b_3=19\cdot 3^3$. Even at Far, where $\delta/\lambda\le 10^{-222}$ and $\delta/(\lambda\varepsilon)\le 10^{-102}$, we obtain
+  \begin{equation*}
+    |\alpha-\alpha_0| \le \frac{\delta}{\lambda}\Big(\frac{10 p_5}{\varepsilon}+2 b_3\Big) 101^4 < 10^{-80},
+    \qquad
+    |D-D_0|,\;|\nabla(D-D_0)| < 10^{-80}.
+  \end{equation*}
+\end{itemize}
+Hence Lemma~\ref{lem:return} applies to all $30$ fixed-scale strips, certifying $15$ attracting and $15$ repelling hyperbolic limit cycles with $|\log\mu|>10^{-168}$.
+
+% =============================================================================
+\section{Ten Remote Cycles at Scale \texorpdfstring{$1/\delta$}{1/delta} and Uniform Derivative Certification}
+\label{sec:remote}
+% =============================================================================
+
+\subsection{Rescaling and limiting polar structure}
+
+Introduce the remote coordinates $z = \delta Uw = r e_\theta$, where $e_\theta=(\cos\theta,\sin\theta)$, and write $H_i^*(z):=H_i(U^{-1}z)$, $Q_4^*(z):=Q_4(U^{-1}z)$, $D_2^*(z):=D_2(U^{-1}z)$, $q(\theta):=Q_4^*(e_\theta)$, and $D_\theta:=D_2^*(e_\theta)$. Multiplying the pulled-back Pfaffian form~\eqref{eq:pfaff_form} (at $\eta=0$) by $\delta^4$ yields $\dd E - \varepsilon\alpha$ with
+\begin{align}
+  E(z) &= K_*(z) := -r^4 q(\theta) + r^5 P(\theta), \qquad
+  \alpha_0 = \frac{D_2^*(z) + B_3(z)}{4\sqrt{d}}\,\om_z, \label{eq:remote_E}\\
+  \alpha - \alpha_0 &= \frac{1}{\sqrt{d}}\left(\frac{\delta}{3}(L,N)\cdot U^{-1}z
+    + \frac{\delta^2 C}{2}\right)\om_z
+    - \frac{1}{\varepsilon}\,\dd\big(\delta H_3^*(z) + \delta^2 H_2^*(z)\big),
+  \label{eq:remote_split}
+\end{align}
+where we used $\om_w = \om_z/(\delta^2\sqrt{d})$. The reference density is $(D_2^* + \frac{5}{4}B_3)/\sqrt{d}$ and the density correction is $(\delta(L,N)\cdot U^{-1}z + \delta^2 C)/\sqrt{d}$. Using $1/\sqrt{d}<5$, row sums of $U^{-1}$ bounded by $6$, the coefficient $1$-norm bound $19\cdot 2^3$ for $B_3$, and the Euclidean bound $288\,\delta^2/\varepsilon$ for $\dd H_2^*$ on $|z|_\infty\le 1$, we obtain $|\alpha|<10^{10}$, $|D|,|\nabla D|<10^8$, and
+\begin{equation}
+  |\alpha-\alpha_0| \le 10(12\delta+\delta^2) + \frac{6^5\delta + 288\delta^2}{\varepsilon} < 10^{-80},
+  \qquad
+  |D-D_0|,\;|\nabla(D-D_0)| < 10^{-80}.
+  \label{eq:remote_pert}
+\end{equation}
+
+Let $h\approx 5.9911\times 10^{-5}$ be the final decimal in Appendix~\ref{app:data}. Write $t=\sqrt{hX_*}$ and consider the negative energy level $E=-t^4=-h^2 X_*^2$ with radial graph $r=t R(\theta)$, where $R$ solves
+\begin{equation}
+  R^4\big(q(\theta) - t P(\theta) R\big) = 1.
+  \label{eq:R_eq}
+\end{equation}
+For each remote strip $j\in\{1,\dots,10\}$, take initial interval $|X_*-j|\le 0.01$ and enlarged strip $|X_*-j|\le 0.02$. The energy buffer exceeds $0.01 h^2 > 10^{-12} > 10^{-24}$. Parametrizing by $s=-\theta\in[0,2\pi]$ in the increasing flow direction (clockwise traversal of $J\nabla K_*$) yields embedded radial graphs with $0.8<R<1.4$ and $0.005<r<0.042$, satisfying
+\begin{equation*}
+  -E_r = r^3(4q - 5rP) > r^3, \qquad
+  |E_{rr}| \le 20 r^2, \qquad
+  |E_\theta| \le 2 r^4,
+\end{equation*}
+so $l=2\pi$, $|F_E|<10^7$, $|F_s|\le 3r<1$, and $|\partial_E\log(r/|E_r|)|\le (21/r)\cdot 10^7 < 10^{11}$. All collar hypotheses of Table~\ref{tab:collar_bounds} are therefore satisfied with wide margins and primitive multiplicity $m=1$.
+
+Integrating $\alpha_0$ over the enclosed disk and accounting for the clockwise orientation gives
+\begin{equation}
+  G(X_*) := \frac{1}{4}\av{R^4(D_\theta + t R B)}, \qquad
+  I_0(E) = -\frac{2\pi}{\sqrt{d}}\,h^2 X_*^2 G(X_*),
+  \label{eq:G_I0}
+\end{equation}
+where $\av{f}:=(2\pi)^{-1}\int_0^{2\pi}f(\theta)\dd\theta$. Differentiating with respect to $E=-h^2 X_*^2$ produces the key derivative identity
+\begin{equation}
+  I_0'(E) = \frac{2\pi}{\sqrt{d}}\left(G(X_*) + \frac{X_*}{2} G'(X_*)\right).
+  \label{eq:I0_prime_remote}
+\end{equation}
+
+\subsection{Complex analytic strip, quadrature error, and Lagrange inversion}
+
+\begin{proposition}[Analytic strip and truncation bounds]
+\label{prop:analytic_strip}
+Let $a=(p-k)/\sqrt{d}$ and $b_0=(a^2+g^2/d-4)/8$. Then $q(\theta)=1+b_0(1-\cos 4\theta)-\frac{a}{2}\sin 4\theta$ satisfies $|b_0|<0.216$ and $|a/2|<0.043$. On the complex angular strip $|\operatorname{Im}\theta|\le 1/20$,
+\begin{equation}
+  \operatorname{Re} q(\theta) > 0.51, \qquad
+  |P(\theta)| < 1.5, \qquad
+  |B(\theta)| < 19, \qquad
+  |D_\theta(\theta)| < 3.
+  \label{eq:strip_bounds}
+\end{equation}
+For all complex $|t|\le 0.1$, equation~\eqref{eq:R_eq} admits a unique periodic holomorphic solution $R(\theta,t)$ with $|R|\le 1.4$ (positive for real arguments), and the integrand $g_t=\frac{1}{4}R^4(D_\theta + tRB)$ satisfies $|g_t|<6$ (and $|g_t|<4$ for $|t|\le 0.03$). Consequently:
+\begin{enumerate}
+  \item The $N=4096$-node equispaced trapezoidal average $G_N(X_*)$ satisfies
+  \begin{equation}
+    |G(X_*) - G_N(X_*)| \le \frac{12}{e^{4096/20} - 1} < 10^{-83}
+    \qquad (|X_*|\le 160).
+    \label{eq:quad_err}
+  \end{equation}
+  \item The degree-$52$ Taylor polynomial $T_{52}(X_*)$ of $G_N(X_*)$ satisfies on $|X_*|\le 11$:
+  \begin{equation}
+    |G(X_*) - T_{52}(X_*)| < 10^{-59}, \qquad
+    |G'(X_*) - T_{52}'(X_*)| < 2\cdot 10^{-59} \quad (|X_*-j|\le 0.01).
+    \label{eq:taylor_err}
+  \end{equation}
+  \item By Lagrange inversion, the Taylor coefficients of $G_N(X_*)=\sum_{m=0}^\infty c_m X_*^m$ are given by $c_0 = \av{D_\theta/(4q)}_N$ and, for $m\ge 1$,
+  \begin{equation}
+    c_m = \frac{(1+m/2)_{2m}}{(4+2m)(2m)!}
+      \av{\left(\frac{h}{q^{5/2}}\right)^m P^{2m-1}\left(\frac{PD_\theta}{q} + B\right)}_N,
+    \label{eq:lagrange}
+  \end{equation}
+  where $(x)_k := x(x+1)\cdots(x+k-1)$ denotes the rising factorial.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Direct trigonometric expansion gives the stated formula for $q(\theta)$. On $|\operatorname{Im}\theta|\le 1/20$, $|\cos(m\theta)|,|\sin(m\theta)|\le\cosh(m/20)$, bounded above by $1.02,1.03,1.04$ for $m=3,4,5$. Substituting the certified coefficient sums from Appendix~\ref{app:data} gives~\eqref{eq:strip_bounds}. For $|t|\le 0.1$ and $|R|\le 1.4$, $\operatorname{Re}(q-tPR)>0.51 - 0.1\cdot 1.5\cdot 1.4 = 0.30$ (and $>0.447$ for $|t|\le 0.03$), so the principal inverse fourth root $R\mapsto (q-tPR)^{-1/4}$ maps $|R|\le 1.4$ strictly into itself with derivative modulus bounded by $0.15/(4\cdot 0.30^{5/4})<0.2$ (and $<0.04$ for $|t|\le 0.03$). Iteration from $R\equiv 1$ converges uniformly to a $2\pi$-periodic holomorphic solution with $|g_t|<6$.
+
+By antipodal symmetry $\theta\mapsto\theta+\pi$, $P$ and $B$ change sign while $q$ and $D_\theta$ are invariant, so both $G$ and $G_N$ are even in $t$, hence holomorphic functions of $X_*=t^2/h$ on $|X_*|\le 160$ (since $160h<0.01=(0.1)^2$). Shifting Fourier integration contours vertically by $\pm 1/20$ gives $|\widehat{g_t}(k)|\le 6 e^{-|k|/20}$. Because the $N$-node trapezoidal rule cancels all harmonics not divisible by $N=4096$, the quadrature error is at most $12\sum_{r=1}^\infty e^{-4096 r/20}=12/(e^{4096/20}-1)<10^{-83}$ (using $e^{204.8}>7^{102}$). Applying Cauchy's estimate on the disk $|X_*|\le 160$ to the Taylor tail of $G_N$ at degree $52$ on $|X_*|\le 11$ yields
+\begin{equation*}
+  |G - T_{52}| \le 10^{-83} + \frac{6(11/160)^{53}}{1 - 11/160} < 10^{-59}.
+\end{equation*}
+Cauchy's derivative estimate on circles of radius $1/2$ centered at the strips $|X_*-j|\le 0.01$ bounds $|G'-T_{52}'|$ by $2\cdot 10^{-59}$. Finally, writing $v=tPR/q$ gives $v=tPq^{-5/4}(1-v)^{-1/4}$, and applying Lagrange inversion to $(1-v)^{-1}$ and $(1-v)^{-5/4}$ in $\frac{1}{4}R^4(D_\theta+tRB)$ produces~\eqref{eq:lagrange}, with odd powers of $t$ vanishing by antipodal symmetry.
+\end{proof}
+
+\subsection{Certified remote brackets, slopes, and proofs of Theorems~\texorpdfstring{\ref{thm:existence}}{2.1} and~\texorpdfstring{\ref{thm:explicit}}{2.2}}
+
+At the eleven half-integer levels $t_j=\sqrt{(j+1/2)h}$ ($0\le j\le 10$), independent interval quadrature in Julia ($2^{-384}\Z$ dyadic intervals, \texttt{julia/remote.jl}) and Python ($460$-bit mpmath intervals, \texttt{python/remote.py}) certifies the strict alternating enclosures of $10^{58}G(t_j)$ listed in Table~\ref{tab:remote_bounds}.
+
+\begin{table}[t]
+  \centering
+  \caption{Certified integer enclosures for $10^{58}G(t_j)$ at $t_j=\sqrt{(j+1/2)h}$ ($0\le j\le 10$), including the analytic quadrature error $<10^{-83}$ (\texttt{data/bounds.tsv}).}
+  \label{tab:remote_bounds}
+  \small
+  \begin{tabular}{@{}rrr@{}}
+    \toprule
+    $j$ & Lower bound & Upper bound \\
+    \midrule
+    $0$  & $1003419269775182760$ & $1003419269775182761$ \\
+    $1$  & $-52852572757235423$  & $-52852572757235422$ \\
+    $2$  & $9334172293098150$    & $9334172293098151$ \\
+    $3$  & $-3113808898031178$   & $-3113808898031177$ \\
+    $4$  & $1677969607724191$    & $1677969607724192$ \\
+    $5$  & $-1373951530706241$   & $-1373951530706240$ \\
+    $6$  & $1680579787098906$    & $1680579787098907$ \\
+    $7$  & $-3123503854848916$   & $-3123503854848915$ \\
+    $8$  & $9377799635186826$    & $9377799635186827$ \\
+    $9$  & $-53182201949252771$  & $-53182201949252770$ \\
+    $10$ & $1011247974845682304$ & $1011247974845682305$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_poincare_displacement.pdf}
+  \caption{Certified remote Melnikov/Poincar\'e flux and uniform hyperbolicity margins computed directly from \texttt{data/taylor.tsv} and \texttt{data/bounds.tsv}. (a)~Normalized remote flux $G(X_*)$ plotted on a symmetric logarithmic vertical axis across $X_*=t^2/h\in[0.42,10.58]$, overlaid with the $11$ certified alternating brackets at $X_*=j+1/2$ (teal circles and crimson diamonds) and the $10$ alternating attracting (filled navy) and repelling (open crimson) simple zeros inside the narrow strips $|X_*-j|\le 0.01$. (b)~Uniform hyperbolicity slope magnitude $|G+\frac{X_*}{2}G'|$ and strip-boundary magnitude $|G(j\pm 0.01)|$ across all $10$ remote strips, clearing the certification thresholds ($10^{-44}$ and $10^{-46}$) and sitting more than $16$ orders of magnitude above the return-map log-multiplier error ceiling ($10^{-60}$).}
+  \label{fig:displacement}
+\end{figure}
+
+For the explicit witness (Theorem~\ref{thm:explicit}), Python/Arb ($512$-bit balls, \texttt{python/disk.py}) and Julia ($2^{-768}$ dyadic intervals, \texttt{julia/disk.jl}) independently compute all $53$ scaled Taylor coefficients $10^{72}c_m 16^m$ of $T_{52}$ in \texttt{data/taylor.tsv} via~\eqref{eq:lagrange}. Translating $T_{52}(j+y)=\sum_{i=0}^{52} c_{j,i} y^i$ about each center $j\in\{1,\dots,10\}$ and combining the lower-endpoint polynomial in Lean~4 (\texttt{lean/Slope.lean}) with the analytic truncation bounds~\eqref{eq:taylor_err} certifies on every strip $|X_*-j|\le 0.01$:
+\begin{equation}
+  (-1)^j\left(G(X_*) + \frac{X_*}{2} G'(X_*)\right) > 10^{-44}, \qquad
+  \pm(-1)^j G(j\pm 0.01) > 10^{-46}.
+  \label{eq:remote_certified}
+\end{equation}
+An additional direct $4096$-bit Arb calculation (\texttt{python/disk.py} with \texttt{--faces}) independently verifies~\eqref{eq:remote_certified} at all $20$ strip endpoints $X_*=j\pm 0.01$ by direct radial bracketing and angular quadrature of $(D_\theta + \frac{5}{4}tRB)/(4q-5tRP)$. Figure~\ref{fig:displacement} visualizes the alternating sign brackets of $G(X_*)$ alongside these uniform slope and face margins.
+
+\begin{proof}[Proof of Theorem~\ref{thm:existence}]
+On the limiting remote band between $t_0$ and $t_{10}$, the radial derivative $-K_{*,r}=r^3(4q-5rP)$ is uniformly positive and the band stays bounded away from $z=0$. For all sufficiently small $\delta>0$, the $11$ limiting ovals continue as smooth radial graphs at scaled energies $-t_j^4$, and the scaled densities converge uniformly on a disk enclosing them, preserving all $11$ strict alternating signs of Table~\ref{tab:remote_bounds}. In $w$-coordinates this annulus escapes every fixed compact set as $\delta\to 0$. Choosing a single $\delta>0$ small enough for both the five fixed bands (Section~\ref{sec:fixed}) and the remote band separates all $30\cdot 10=300$ cross-scale pairs, while the $435$ fixed-scale pairs (separated by energy or the Pocket rectangle) and $45$ remote pairs (separated by $t$) account for all $\binom{40}{2}=780$ pairs.
+
+Fix such a $\delta>0$. On each of the six period annuli, dividing the unoriented disk integral of $D_{\delta,0}$ by its positive enclosed area produces a nonconstant real-analytic function $A$ of the energy, and adding $\eta$ to the divergence density shifts $A$ to $A+\eta$. Since the critical values of $A$ on a compact neighborhood of each band form a finite set, choosing an arbitrarily small $\eta\in\R$ that preserves all strict endpoint signs and avoids the negatives of all critical values across the six bands ensures that each of the $40$ open brackets contains a simple zero. Because the first-return energy displacement divided by $\varepsilon$ extends analytically to the oriented Abelian integral at $\varepsilon=0$, the implicit function theorem continues $40$ distinct simple zeros to $40$ distinct hyperbolic limit cycles for one common sufficiently small $\varepsilon>0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:explicit}]
+Fix $\delta=10^{-240}$, $\eta=0$, and $\varepsilon=10^{-120}$. On the $30$ fixed-scale strips, Section~\ref{sec:fixed} verifies every hypothesis of Lemma~\ref{lem:return}, producing $15$ attracting and $15$ repelling hyperbolic limit cycles with $|\log\mu|>\varepsilon(10^{-44}-10^{-60})/2000>10^{-168}$. On the $10$ remote strips, since $h^2 X_*^2>10^{-9}$ and $2\pi/\sqrt{d}>1$,~\eqref{eq:G_I0},~\eqref{eq:I0_prime_remote}, and~\eqref{eq:remote_certified} give $\mp(-1)^j I_0(E_\pm)>10^{-55}>10^{-58}$ and $(-1)^j I_0'(E)>10^{-44}$. Together with~\eqref{eq:remote_pert} and the polar chart bounds of Section~\ref{sec:remote}, Lemma~\ref{lem:return} (with $m=1$) certifies $5$ attracting (odd $j$) and $5$ repelling (even $j$) hyperbolic limit cycles with $|\log\mu|>10^{-168}$.
+
+Every selected orbit stays inside its enlarged strip by Lemma~\ref{lem:return}(1). Within the fixed scale, the $435$ pairs of enlarged energy strips in \texttt{data/strips.tsv} are pairwise disjoint (after rescaling Far by $\lambda^{-4}=10^{72}$), and the $45$ remote pairs are pairwise disjoint in remote energy $E$. Across scales, every fixed-scale orbit satisfies $|w|_\infty\le 101\cdot 10^{18}$, whence $|\delta Uw|\le 3\cdot 101\cdot 10^{18}\delta < 10^{-219}$, whereas every remote orbit satisfies $|z|=|\delta Uw|>0.005$. This separates all $300$ cross-scale pairs and establishes all $780$ pairwise separations.
+\end{proof}
+
+% =============================================================================
+\section{Purely Rational Realization over \texorpdfstring{$\Q$}{Q}}
+\label{sec:rational}
+% =============================================================================
+
+The explicit witness $X_{\delta,0,\varepsilon}$ of Theorem~\ref{thm:explicit} has coefficients in the real quadratic field $\Q(\sqrt{d})$ solely through the first coordinate of the linear map $Uw=(\sqrt{d}\,x,\,y-px)$. To obtain a planar quartic vector field with purely rational coefficients in $\Q[x,y]$, we replace $\sqrt{d}$ by a high-accuracy rational approximation while holding all forty enlarged strips fixed.
+
+\begin{proof}[Proof of Theorem~\ref{thm:rational}]
+Let $r_d\in\Q$ be the exact $220$-digit decimal truncation of $\sqrt{d}$ stored in \code{data/sqrt_d_rat.txt}. Exact integer checks in Lean~4 (\code{lean/RationalField.lean}), Julia (\code{julia/field_rational.jl}), and Python (\code{python/field_rational.py}) certify
+\begin{equation}
+  \frac{1}{5} < r_d < \frac{1}{4}, \qquad 0 < d - r_d^2 < 10^{-220}.
+  \label{eq:rd_bounds}
+\end{equation}
+Define $U_r w=(r_d x,\,y-px)$, $K_{\delta,r}=H+\delta P_5\circ U_r$, and the rational vector field $X^{\Q}_{\delta,0,\varepsilon}$ of~\eqref{eq:rational_vf} with $\delta=10^{-240}$ and $\varepsilon=10^{-120}$. Exact multivariate arithmetic in Python, exact $5\times 5$ rational grid interpolation in Julia, and homogeneous degree-$1\dots 4$ Euler/divergence checks in Lean~4 verify that \texttt{data/field-rational.tsv} records all $28$ nonzero rational coefficients of $X^{\Q}_{\delta,0,\varepsilon}$ ($10$ of degree~$4$) and its nonzero cubic divergence $\varepsilon(C+Lx+Ny+D_2+\frac{5}{4}\delta B_3(U_r w))$.
+
+We verify that the perturbation bounds~\eqref{eq:pert_80} of Lemma~\ref{lem:return} persist verbatim on all forty enlarged strips:
+\begin{enumerate}
+  \item \emph{Fixed scale ($30$ strips):} Because $0<r_d<1$, the row sums of $U_r$ remain bounded by $1$ and $2$. Consequently, the exact same coefficient bounds $p_5=2\cdot 3^5$ and $b_3=19\cdot 3^3$ of Section~\ref{sec:fixed} apply to $P_5\circ U_r$ and $B_3\circ U_r$, yielding $|\alpha_{\Q}-\alpha_0|<10^{-80}$ and $|D_{\Q}-D_0|,|\nabla(D_{\Q}-D_0)|<10^{-80}$ with no modification to Section~\ref{sec:fixed}.
+  \item \emph{Remote scale ($10$ strips):} Retain the exact same chart $z=\delta Uw$ and reference energy $E=-r^4 q+r^5 P$ of Section~\ref{sec:remote}. Set $\tau:=r_d/\sqrt{d}-1$, so that $U_r U^{-1}z=((1+\tau)z_1,\,z_2)$. Since $d>4/100$ and $r_d>1/5$,~\eqref{eq:rd_bounds} gives
+  \begin{equation*}
+    |\tau| = \frac{|r_d^2 - d|}{\sqrt{d}\,(r_d + \sqrt{d})} < \frac{25}{2}|r_d^2 - d| < 13\cdot 10^{-220}.
+  \end{equation*}
+  On the unit box $|z|_\infty\le 1$, the polynomials $P_5(z)$ and $B_3(z)$ have coefficient $1$-norms bounded by $2\cdot 2^5=64$ and $19\cdot 2^3=152$, respectively, while $|(1+\tau)^j-1|\le 8|\tau|$ for $1\le j\le 5$ and $\le 4|\tau|$ for $1\le j\le 3$. Thus $\Delta P_5(z):=P_5(U_r U^{-1}z)-P_5(z)$ satisfies
+  \begin{equation*}
+    \frac{|\dd(\Delta P_5)|}{\varepsilon} \le \frac{5\sqrt{2}\cdot 512\,|\tau|}{\varepsilon} < \frac{4000\,|\tau|}{\varepsilon},
+  \end{equation*}
+  and $\Delta B_3(z):=B_3(U_r U^{-1}z)-B_3(z)$ contributes at most $2|\tau|$ to the $1$-form and at most $15|\tau|$ to the density and its gradient (using $1/\sqrt{d}<5$). Adding these increments to~\eqref{eq:remote_pert}, all three verifiers confirm that the total remote form and density/gradient perturbations remain strictly below $10^{-80}$ (in fact below $10^{-95}$).
+\end{enumerate}
+Therefore Lemma~\ref{lem:return} applies verbatim to $X^{\Q}_{\delta,0,\varepsilon}$ on the exact same $40$ enlarged strips and $780$ separated pairs, completing the proof.
+\end{proof}
+
+% =============================================================================
+\section{Computational Certification Architecture and Reproducibility}
+\label{sec:repro}
+% =============================================================================
+
+Every finite algebraic, numerical, and combinatorial component of Theorems~\ref{thm:existence}--\ref{thm:rational} is verified by independent implementations across three distinct software stacks---Python (FLINT, Arb, and mpmath), Julia, and Lean~4---under continuous integration in the companion repository~\cite{Besevic2026Repo}. Table~\ref{tab:verification} summarizes the verification matrix.
+
+\begin{table}[t]
+  \centering
+  \caption{Cross-language computational verification matrix for Theorems~\ref{thm:existence}--\ref{thm:rational}.}
+  \label{tab:verification}
+  \footnotesize
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{5.7cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}
+    \toprule
+    Component & Python (FLINT / Arb / mpmath) & Julia / Lean~4 \\
+    \midrule
+    Exact fields \& divergence ($\Q(\sqrt{d})$ and $\Q$)
+      & Exact quotient-ring pullbacks (\texttt{field.py}); exact $\Q[x,y]$ check of $28$ terms (\texttt{field\_rational.py})
+      & Julia $5\times 5$ exact rational interpolation (\texttt{field.jl}, \texttt{field\_rational.jl}); Lean~4 homogeneous checks (\texttt{Field.lean}, \texttt{RationalField.lean}) \\
+    \addlinespace[4pt]
+    Critical points \& seed sections
+      & FLINT exact elimination ($\deg 8$) + $420$-bit Arb root isolation (\texttt{critical.py}); $75$-digit interval sections (\texttt{sections.py})
+      & Julia exact rational Sturm sequence + exact rational Bernstein monotonicity (\texttt{sections.jl}) \\
+    \addlinespace[4pt]
+    Fixed-scale collars ($30$ strips)
+      & Gradient covers (\texttt{cover.py}); arc replay (\texttt{verify.py}); Arb contour/moment ODEs (\texttt{hyperbolic.py})
+      & Independent Julia Bernstein gradient cover (\texttt{cover.jl}), integer arcs (\texttt{verify.jl}), and local moment systems (\texttt{hyperbolic.jl}) \\
+    \addlinespace[4pt]
+    Remote flux \& slopes ($10$ strips)
+      & $460$-bit mpmath brackets (\texttt{remote.py}); $512$-bit Arb $T_{52}$ (\texttt{disk.py}); $4096$-bit Arb $20$-face check (\texttt{--faces})
+      & Julia $2^{-384}$ / $2^{-768}$ dyadic grids (\texttt{remote.jl}, \texttt{disk.jl}); Lean~4 translated slope certification (\texttt{Slope.lean}) \\
+    \addlinespace[4pt]
+    Error budgets, labels \& $780$ pairs
+      & Exact rational budgets \& pair report (\texttt{explicit.py}, \texttt{pairs.py})
+      & Julia exact rational check (\texttt{explicit.jl}); Lean~4 kernel theorems + axiom audit (\texttt{Explicit.lean}, \texttt{Audit.lean}) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Exact scope of formal and numerical verification.}
+We state the logical boundary of the machine checks explicitly:
+\begin{itemize}
+  \item \emph{Lean~4 kernel:} Using only standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, audited via \texttt{lean/Audit.lean} against \texttt{lean/expected.txt}, with zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom axioms), Lean~4 checks the exact transcription of data files (bound via \texttt{lean/bind.py}), the homogeneous polynomial and divergence identities over $\Q(\sqrt{d})$ and $\Q$, the translated degree-$52$ Taylor slope certificates on all $10$ remote strips, all rational error-budget inequalities in Lemma~\ref{lem:return} and Theorems~\ref{thm:explicit}--\ref{thm:rational}, the $40$ stability labels ($20$ attracting, $20$ repelling), and all $780$ pairwise strip separations ($480$ energy, $300$ spatial).
+  \item \emph{Independent interval and exact arithmetic (Python and Julia):} The $35$ seed arc integrals, Bernstein gradient covers, $30$ fixed-scale contour/moment enclosures, exact degree-$8$ critical-point isolation, $11$ remote flux brackets, $53$ Taylor coefficient enclosures, and $20$ direct $4096$-bit remote face evaluations are verified independently by two separate codebases (Python with FLINT, Arb, and mpmath, and Julia) and cross-checked to bit-exact agreement on \code{data/bounds.tsv}, \code{data/taylor.tsv}, \code{data/pairs.csv}, and \code{data/strip-pairs.tsv}.
+  \item \emph{Analytic arguments:} The classical ODE first-exit estimate, the differential-form return identities~\eqref{eq:disp_exact} and~\eqref{eq:logM_exact}, the complex analytic contraction and Cauchy tail bounds (Proposition~\ref{prop:analytic_strip}), and the implicit-function continuation of Theorem~\ref{thm:existence} rest on the mathematical proofs presented in Sections~\ref{sec:construction}--\ref{sec:rational}.
+\end{itemize}
+
+\paragraph{Data availability.}
+All input files, expanded coefficient tables over $\Q(\sqrt{d})$ (\code{data/field.tsv}) and over $\Q$ (\code{data/field-rational.tsv}), the $220$-digit rational truncation (\code{data/sqrt_d_rat.txt}), strip and separation tables (\code{data/strips.tsv} and \code{data/strip-pairs.tsv}), SHA-256 checksums (\code{data/SHA256SUMS}), and all Python, Julia, and Lean~4 verification scripts are publicly archived in the companion GitHub repository (\href{https://github.com/ivan-fr/hilbert16-quartic-40}{\code{github.com/ivan-fr/hilbert16-quartic-40}}) and on Zenodo (\href{https://doi.org/10.5281/zenodo.25147324}{DOI: 10.5281/zenodo.25147324} and \href{https://doi.org/10.5281/zenodo.25148325}{DOI: 10.5281/zenodo.25148325}).
+
+\paragraph{Acknowledgements.}
+The author acknowledges assistance from ChatGPT and Google Gemini during the exploratory parameter search, verification implementation, and manuscript preparation. All mathematical arguments and independently runnable verification scripts remain the responsibility of the author and are submitted for standard peer review.
+
+% =============================================================================
+\clearpage
+\appendix
+\section{Exact Input Coefficients and Witness Parameters}
+\label{app:data}
+% =============================================================================
+
+In Theorems~\ref{thm:explicit} and~\ref{thm:rational}, the three perturbation parameters (\texttt{data/witness.tsv}) are fixed at
+\begin{equation*}
+  \delta = 10^{-240}, \qquad \eta = 0, \qquad \varepsilon = 10^{-120}.
+\end{equation*}
+The two blocks below reproduce the exact finite decimals from \code{data/params.txt} (in order $p$, $k$, $g$, $d$, $u$, $v$, $b$, $L$, $N$, $X$, $Y$, $T$, $C$) and \code{data/remote.txt} (in order $a_1,\dots,a_6$ for $P$, $b_1,\dots,b_4$ for $B$, and the step $h$). All decimals are exact rational numbers; rounding them to IEEE~754 binary64 precision can erase the perturbation. The $220$-digit rational truncation $r_d$ of $\sqrt{d}$ used in Theorem~\ref{thm:rational} is archived in \code{data/sqrt_d_rat.txt}, and the expanded polynomial tables are archived in \code{data/field.tsv} and \code{data/field-rational.tsv}.
+
+\begingroup
+\fontsize{7.8}{9.6}\selectfont
+\verbatiminput{../data/params.txt}
+\medskip
+\verbatiminput{../data/remote.txt}
+\endgroup
+
+\paragraph{Parameter discovery note.}
+Using Lagrange inversion~\eqref{eq:lagrange}, the coefficients of $t^{2j}$ in $G$ were first tuned numerically to suppress the leading nine nonconstant Taylor terms and then refined via polynomial remainder interpolation in $t^2$ to place ten simple zeros near $X_*=1,\dots,10$. The formal certification in Sections~\ref{sec:remote}--\ref{sec:rational} depends only on the exact numbers above and never relies on the heuristic search procedure.
+
+% =============================================================================
+\begin{thebibliography}{99}
+\small
+
+\bibitem{Hilbert1900}
+D.~Hilbert,
+\emph{Mathematische Probleme},
+Nachr.\ K\"onigl.\ Ges.\ Wiss.\ G\"ottingen Math.-Phys.\ Kl.\ (1900), 253--297;
+English transl., \emph{Mathematical problems}, Bull.\ Amer.\ Math.\ Soc.\ \textbf{8} (1902), 437--479.
+
+\bibitem{Ilyashenko1991}
+Yu.~S.~Ilyashenko,
+\emph{Finiteness Theorems for Limit Cycles},
+Translations of Mathematical Monographs, vol.~94, American Mathematical Society, Providence, RI, 1991.
+
+\bibitem{Ecalle1992}
+J.~\'Ecalle,
+\emph{Introduction aux fonctions analysables et preuve constructive de la conjecture de Dulac},
+Actualit\'es Math\'ematiques, Hermann, Paris, 1992.
+
+\bibitem{ChristopherLloyd1995}
+C.~J.~Christopher and N.~G.~Lloyd,
+\emph{Polynomial systems: a lower bound for the Hilbert numbers},
+Proc.\ Roy.\ Soc.\ London Ser.\ A \textbf{450} (1995), no.~1938, 219--224.
+
+\bibitem{Li2003}
+J.~Li,
+\emph{Hilbert's 16th problem and bifurcations of planar polynomial vector fields},
+Internat.\ J.\ Bifur.\ Chaos Appl.\ Sci.\ Engrg.\ \textbf{13} (2003), no.~1, 47--106.
+
+\bibitem{Christopher2005}
+C.~Christopher,
+\emph{Estimating limit cycle bifurcations from centers},
+in \emph{Differential Equations with Symbolic Computation},
+Trends in Mathematics, Birkh\"auser, Basel, 2005, pp.~23--35.
+
+\bibitem{ProhensTorregrosa2019}
+R.~Prohens and J.~Torregrosa,
+\emph{New lower bounds for the Hilbert numbers using reversible centers},
+Nonlinearity \textbf{32} (2019), no.~1, 331--355.
+
+\bibitem{Gerko2026}
+A.~Gerko,
+\emph{A rational planar cubic vector field with exactly 30 limit cycles},
+preprint, \href{https://hexagonmath.org/2612.01066v1}{Hexagon 2612.01066v1} (2026), CC BY 4.0.
+
+\bibitem{Besevic2026Cubic}
+I.~Be\v{s}evi\'{c},
+\emph{Thirty hyperbolic limit cycles in a planar cubic family},
+preprint, rational data, and integer verifier, revision \texttt{a63e263},
+\href{https://github.com/ivan-fr/hilbert16-cubic-30/tree/a63e2633418c02035706d9a0f8ac935db63f2857}{GitHub repository} (2026).
+
+\bibitem{Besevic2026Repo}
+I.~Be\v{s}evi\'{c},
+\emph{Explicit quartic vector fields with forty hyperbolic limit cycles: verification repository and archival preprints},
+\href{https://github.com/ivan-fr/hilbert16-quartic-40}{GitHub repository} and Zenodo archives
+(\href{https://doi.org/10.5281/zenodo.25147324}{10.5281/zenodo.25147324},
+ \href{https://doi.org/10.5281/zenodo.25148325}{10.5281/zenodo.25148325}) (2026).
+
+\end{thebibliography}
+
+\end{document}
