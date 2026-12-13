@@ -1,0 +1,213 @@
+\documentclass[11pt]{article}
+\usepackage[margin=24mm,a4paper]{geometry}
+\usepackage{amsmath,amssymb,booktabs,verbatim}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={An explicit quartic field with forty hyperbolic limit cycles}}
+\makeatletter
+\def\@oddhead{\normalfont\small QUARTIC VECTOR FIELDS\quad / \quad Research preprint\hfil 13 December 2026\qquad\thepage}
+\let\@evenhead\@oddhead
+\let\@oddfoot\@empty
+\makeatother
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\dd}{\,d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\begin{document}
+{\LARGE\bfseries An explicit quartic field with forty\\[3pt] hyperbolic limit cycles}\par
+Ivan Bešević \quad $\cdot$ \quad An explicit witness for $H(4)\ge 40$ \quad $\cdot$ \quad Supplement to [1]
+\medskip\hrule\medskip
+\textbf{Proposed result.} The single field below has at least twenty attracting and twenty repelling limit cycles. The argument combines the certified cubic moment estimates of [2] with a uniform derivative certificate for ten remote strips. It uses no generic choice of a regular value. It makes no claim that these cycles exhaust the periodic orbits.
+
+\section*{1. An exact choice for every coefficient}
+Put $w=(x,y)$, $J(a,b)=(-b,a)$ and $Uw=(\sqrt d\,x,y-px)$, with the positive root. Use the exact decimals on page 6. Define
+\begin{align*}
+ H_2&=x^2-by^2,& H_3&=ux^3+vx^2y+y^3,\\
+ Q_4&=((y-px)(y-kx)-dx^2)^2+g^2x^2(y-px)^2,& H&=H_2+H_3-Q_4,\\
+ D_2&=Xx^2+Yxy+Ty^2,& \Psi&=C/2+(Lx+Ny)/3+D_2/4.
+\end{align*}
+For $z=r(\cos\theta,\sin\theta)$ let $P_5(z)=r^5P(\theta)$ and $B_3(z)=r^3B(\theta)$. The functions $P$ and $B$ use respectively all six and the first four terms of the ordered basis
+\[
+ (\cos\theta,\sin\theta,\cos3\theta,\sin3\theta,\cos5\theta,\sin5\theta).
+\]
+The extensions are polynomials by taking the real and imaginary parts of $(z_1+iz_2)^j(z_1^2+z_2^2)^{(m-j)/2}$ for $m=5,3$ and the indicated odd $j\le m$. Set
+\[
+ \boxed{\delta=10^{-240},\qquad \eta=0,\qquad \eps=10^{-120}.}
+\]
+With $K_\delta=H+\delta P_5\circ U$ the proposed witness is
+\[
+ \boxed{\dot w=J\nabla K_\delta(w)+\eps\,w\big(\Psi(w)+\delta B_3(Uw)/4\big).}
+\]
+Its divergence is $\eps(C+Lx+Ny+D_2+5\delta B_3(Uw)/4)$, with nonzero cubic part. In particular this is a field of degree exactly four over $\mathbb Q(\sqrt d)$. The expanded coefficients are recorded in \texttt{field.tsv} as rational pairs. Rounding them to conventional floating-point numbers can erase the perturbation.
+
+\textbf{Strategy.} Write $\omega=x\,dy-y\,dx$. The flow is tangent to the kernel of $dK_\delta-\eps(\Psi+\delta B_3(Uw)/4)\omega$. On each scale we split a positive multiple of this form as $dE-\eps\alpha$, absorbing the small Hamiltonian correction into $\alpha$ as an exact differential. This keeps the old energy coordinates and their derivative estimates available at the specified parameter values.
+
+\newpage
+\section*{2. Quantitative return criterion}
+In each collar write $F(s,E)$, $0\le s\le l$, with $F$ periodic in $s$, oriented by $J\nabla E$ and $\det(F_s,F_E)<0$. A multiple traversal is allowed. Assume an initial energy interval $[a_-,a_+]$ with a collar extending at least $10^{-24}$ beyond each end. Write
+\[
+ F^*\alpha=A\,ds+B\,dE,\qquad K=A_E-B_s=D(F)\det(F_E,F_s),
+ \qquad d\alpha=D\,dx\wedge dy.
+\]
+Use the same notation with subscript zero for a reference form. Set $I_0(E)=\int_0^l A_0(s,E)\,ds$ so that $I'_0=\int_0^l K_0\,ds$. The bounds used on the enlarged collar are
+\[
+\begin{array}{c|cccccc}
+ &l&|F_s|&|F_E|&|\partial_E\log|\det(F_E,F_s)||&|\alpha|&|D|,\ |\nabla D|\\ \hline
+ \text{upper bound}&10^6&2&10^8&10^{19}&10^{10}&10^8
+\end{array}
+\]
+and $|\alpha-\alpha_0|,|D-D_0|<10^{-80}$. Thus $|A|\le2\cdot10^{10}$, $|B|\le10^{18}$, $|K|<10^{17}$ and $|K_E|\le2\cdot10^8(10^{16}+10^{27})<10^{36}$.
+
+The scalar equation $E'=\eps A/(1-\eps B)$ advances in increasing $s$ since $1-\eps B>0$ and the chart is negatively oriented. Starting at $u$ in the initial interval, a first-exit estimate gives $|E(s)-u|\le b_*=4\cdot10^{16}\eps<10^{-24}$. With $\Delta=E(l)-u$, integration of the derivative of $\int_u^{E(s)} B(s,v)\,dv$ gives
+\[
+ \frac{\Delta}{\eps}-\int_u^{u+\Delta}B(0,v)\,dv
+ =\int_0^l A(s,u)\,ds+\int_0^l\int_u^{E(s)}K(s,v)\,dv\,ds .
+\]
+The left side has the sign of $\Delta$. The right side differs from $I_0(u)$ by at most
+$10^6(2\cdot10^{-80}+10^{17} b_*)<10^{-73}$. Opposite endpoint signs of magnitude $>10^{-58}$ therefore give a fixed point in the interior.
+
+At a fixed point the positive return derivative $M$ satisfies
+\[
+ \frac{\log M}{\eps}=\int_0^l\frac{K(s,E(s))}{1-\eps B(s,E(s))}\,ds .
+\]
+Indeed the derivative with respect to energy of the scalar right side differs from $\eps K/(1-\eps B)$ by the total derivative of $-\log(1-\eps B)$, whose integral vanishes. Hence
+\[
+ \left|\frac{\log M}{\eps}-I'_0(u)\right|
+ \le10^6(2\cdot10^8\,10^{-80}+10^{36}b_*+2\eps\,10^{18}\,10^{17})<10^{-60}.
+\]
+Thus $|I'_0|>10^{-44}$ on the initial interval implies hyperbolicity with stability determined by its sign. An increasing primitive return cannot have nontrivial periodic points of higher order. For a repeated traversal $M$ is the corresponding power of the primitive multiplier.
+
+\newpage
+\section*{3. Thirty intervals on the fixed scale}
+Use coordinates $\xi=\lambda w$, with $\lambda=10^{-18}$ for Far and $\lambda=1$ otherwise. Write $H_\lambda=\lambda^2 H_2+\lambda H_3-Q_4$ and $\Psi_\lambda=\lambda^2 C/2+\lambda(L\xi_1+N\xi_2)/3+D_2(\xi)/4$. Multiplying the pulled-back form by $\lambda^4$ gives the split
+\[
+ E=H_\lambda,\quad \alpha_0=\Psi_\lambda\omega_\xi,\qquad
+ \alpha-\alpha_0=\frac{\delta}{4\lambda}B_3(U\xi)\omega_\xi
+       -\frac{\delta}{\lambda\eps}\,d(P_5(U\xi)).
+\]
+Here and below $\omega_\xi=\xi_1\,d\xi_2-\xi_2\,d\xi_1$. The density correction is $5\delta B_3(U\xi)/(4\lambda)$.
+
+\textbf{Input from [2].} Use the 30 rows $(h_*,r_*)$ in \texttt{data/centers.tsv} in scaled energy. The initial interval is $h_*\pm r_*$ and the collar is $h_*\pm2r_*$, where $10^{-24}<r_*<1.1\cdot10^{-19}$. The contour and moment verifiers of [2] certify
+\[
+ \pm\sigma I_0(h_*\pm r_*)>10^{-58},\qquad
+ \sigma I'_0(E)>10^{-39}\quad (|E-h_*|\le r_*).
+\]
+The sign $\sigma$ is that of the upper original level. This uses the moment bounds of [2] before the return estimate. Julia and Arb independently replay the 30 contour checks and differential systems. The gradient covers in [2] give $|\nabla E|>10^{-6}$ on the selected bands, and $>10^{-4}$ outside coordinate radius 10.
+
+\textbf{Coordinates.} Start from each unit-speed central contour and flow for time $E-h_*$ along $V=\nabla H_\lambda/|\nabla H_\lambda|^2$. The Hessian norm at coordinate radius $a$ is at most $2(12\cdot29a^2+6\cdot6a+4)$. Applying the gradient bounds at $a=10,101$ gives $|V|<10^6$, $\|DV\|<10^{17}$, since inversion of a vector has derivative norm equal to its inverse squared length. The central curves lie within coordinate radius $100+10^{-79}$. The drift is $<1/2$ and $|F_s|\le\exp(2r_*10^{17})<2$. The energy increases at speed one. Flow uniqueness gives an embedded collar up to traversal multiplicity, and the log-Jacobian derivative is $\operatorname{div} V$, of modulus at most $2\cdot10^{17}$. As in [2], each of at most 500 monotone graph arcs has length $\le 5\cdot202$. A generic vertical line crossing the oval meets each arc at most four times by degree, so the traversal count is at most 2000.
+
+\textbf{Correction.} On coordinate radius 101 the reference form has norm $<10^9$ and its density and density gradient are $<10^7$ by the six coefficient bounds. The sums of absolute coefficients of $P_5\circ U$ and $B_3\circ U$ are bounded by $2\cdot3^5$ and $19\cdot3^3$. Indeed the row sums of $U$ are bounded by 1 and 2. Since $\delta/\lambda\le10^{-222}$ even the gradient term is bounded by $10^{-102}\cdot 10\cdot 2\cdot3^5\cdot101^4$. The full form and density corrections are each below $10^{-80}$. Section 2 applies.
+
+\newpage
+\section*{4. Ten remote intervals for the very same field}
+Put $z=\delta Uw$, $z=r e_\theta$ and $H_i^*=H_i\circ U^{-1}$, with the same star convention for other polynomials. Write $q(\theta)=Q_4^*(e_\theta)$ and $D_\theta=D_2^*(e_\theta)$. Multiplication of the pulled-back form by $\delta^4$ gives
+\begin{align*}
+ E&=-r^4q+r^5P,\qquad
+ \alpha_0=\frac{D_2^*(z)+B_3(z)}{4\sqrt d}\,\omega_z,\\
+ \alpha-\alpha_0&=\frac{1}{\sqrt d}\left(\frac{\delta}{3}(L,N)\cdot U^{-1}z+
+ \frac{\delta^2 C}{2}\right)\omega_z-
+ \frac{1}{\eps}\,d(\delta H_3^*+\delta^2 H_2^*).
+\end{align*}
+The determinant factor follows from $\omega_w=\omega_z/(\delta^2\sqrt d)$. The reference density is $(D_2^*+5B_3/4)/\sqrt d$ and the correction is $(\delta(L,N)\cdot U^{-1}z+\delta^2 C)/\sqrt d$. On the unit box use $1/\sqrt d<5$, row sums of $U^{-1}$ below 6 and the coefficient bound $19\cdot2^3$ for $B_3$. Thus $|\alpha|<10^{10}$, $|D|,|\nabla D|<10^8$ and both corrections are $<10^{-80}$, including the terms with $\delta/\eps=10^{-120}$.
+
+\textbf{Coordinates.} Let $h$ be the final decimal on page 6. Write $t=\sqrt{hX_*}$ and $E=-t^4$. For each $j=1,\ldots,10$ use $|X_*-j|\le .01$ initially and $.02$ for the enlarged strip. The energy buffer exceeds $.01h^2>10^{-12}$. With $r=tR$, the next section proves the unique small branch $R^4(q-tPR)=1$, $0<R<1.4$. In fact $R>.8$ since $q<1.5$, $|P|<1.5$ and $r<.042$. Thus $.005<r<.042$. We have
+\[
+ -E_r=r^3(4q-5rP)>r^3,\quad |E_{rr}|\le20r^2,\quad |E_\theta|\le 2r^4,
+\]
+using $|q'|\le4\cdot.259$ and $|P'|\le5\cdot1.5$. Parametrize by $s=-\theta$ in increasing flow direction. Then $l=2\pi$, $|F_E|<10^7$, $|F_s|\le3r<1$, and the absolute Jacobian $r/|E_r|$ has log derivative bounded by $(21/r)10^7<10^{11}$. These radial graphs are embedded.
+
+\textbf{Oriented flux.} Denote angular mean by brackets and put
+\[
+ G(X_*)=\tfrac14\av{R^4(D_\theta+tRB)},\qquad
+ I_0(E)=-\frac{2\pi}{\sqrt d}\,h^2X_*^2G(X_*).
+\]
+The minus sign records clockwise traversal. Differentiating with $E=-h^2 X_*^2$ yields
+\[
+ I'_0(E)=\frac{2\pi}{\sqrt d}\left(G+\frac{X_*}{2}G'\right).
+\]
+Section 5 proves opposite endpoint signs with $|G|>10^{-46}$, and $(-1)^j(G+X_*G'/2)>10^{-44}$ on the entire initial strip. Since $h^2X_*^2>10^{-9}$, these bounds imply the hypotheses of Section 2.
+
+\newpage
+\section*{5. An interval proof for the remote derivative}
+Let $a=(p-k)/\sqrt d$, $b_0=(a^2+g^2/d-4)/8$. Expansion gives $q=1+b_0(1-\cos4\theta)-(a/2)\sin4\theta$ with $|b_0|<.216$, $|a/2|<.043$. On $|\operatorname{Im}\theta|\le.05$, harmonics of order $m$ have modulus at most $\cosh(m/20)$. Bounds $1.02,1.03,1.04$ for $m=3,4,5$ and the coefficient checks in Section 3 of [1] give
+\[
+ \operatorname{Re}q>.51,\qquad |P|<1.5,\qquad |B|<19,\qquad |D_\theta|<3 .
+\]
+For complex $|t|\le.1$, $|R|\le1.4$, we have $\operatorname{Re}(q-tPR)>.30$. The principal inverse fourth root maps this disk strictly into itself with derivative modulus $\le.15/(4\cdot.30^{5/4})<.2$. Iteration gives a holomorphic periodic solution, positive for real arguments. The mean integrand has modulus below 6. Both the mean and the $4096$-node trapezoidal average $G_N$ are even in $t$ by antipodal symmetry, hence analytic for $|X_*|\le160$ since $160h<.01$. Shifting the Fourier contours by $.05$ gives
+\[
+ |G-G_N|\le 12/(e^{4096/20}-1)<10^{-83}.
+\]
+For the Taylor polynomial $T_{52}$ of $G_N$ in $X_*$, Cauchy's bound on $|X_*|\le11$ gives
+\[
+ |G-T_{52}|\le10^{-83}+6(11/160)^{53}/(1-11/160)<10^{-59}.
+\]
+Circles of radius $1/2$ about the initial intervals bound the derivative error by $2\cdot10^{-59}$.
+
+\textbf{Computing the polynomial.} Write $v=tPR/q$, so $v=tPq^{-5/4}(1-v)^{-1/4}$. Apply Lagrange inversion to $(1-v)^{-1}$ and $(1-v)^{-5/4}$ for the two terms in the integrand. The constant term is the node average of $D_\theta/(4q)$. For $m\ge1$ the coefficient of $X_*^m$ is the node average of
+\[
+ \frac{(1+m/2)_{2m}}{(4+2m)(2m)!}
+ \left(\frac{h}{q^{5/2}}\right)^m
+ P^{2m-1}\left(PD_\theta/q+B\right),
+\]
+where the subscript denotes a rising factorial. The dyadic calculation uses $X_*/16$ for conditioning, with outward rounding and half-angle rotations. For each center $j$, expand $T_{52}(j+y)=\sum c_i y^i$. On $|y|\le.01$ subtract $\sum_{i\ge2}i|c_i|(.01)^{i-1}$ from $(-1)^jc_1$, then subtract the derivative error. Call this positive lower bound $m_j$. With $V_j=\sum |c_i|(.01)^i+10^{-59}$, the tests in Section 7 give
+\[
+ (j-.01)m_j/2-V_j>10^{-44},\quad
+ \pm(-1)^jG(j\pm .01)>10^{-46}.
+\]
+A second 4096-bit check at the 20 endpoints evaluates the radius by bracketing and the derivative combination as the average of $(D_\theta+5tRB/4)/(4q-5tRP)$. On the real parameter range the same angular strip bounds its modulus by 4, so the $10^{-80}$ allowance suffices.
+
+\newpage
+\section*{6. Separation, stability and exact inputs}
+The 435 fixed-scale pairs have disjoint enlarged energy intervals after dividing the scaled heights by $\lambda^4$. The 45 remote pairs are separated by their own energy. No energy comparison between the two scales is needed. Every fixed-scale orbit has $|w|_\infty\le101\cdot10^{18}$, hence $|\delta Uw|<10^{-219}$. Every remote orbit has $|\delta Uw|>.005$. This separates all 300 remaining pairs. The orbit stays in its enlarged strip by Section 2.
+
+The fixed strips give fifteen attracting and fifteen repelling cycles. Odd remote indices attract and even indices repel. For every selected cycle the primitive transverse multiplier $\mu$ satisfies
+\[
+ \mu>0,\qquad |\log\mu|>\eps(10^{-44}-10^{-60})/2000>10^{-168}.
+\]
+Thus the argument gives forty distinct hyperbolic cycles for one fully specified field. The lower bound is conservative and does not estimate a typical multiplier.
+
+\textbf{Exact decimals.} The first block is $p,k,g,d,u,v,b,L,N,X,Y,T,C$. The second is the six coefficients of $P$, the four of $B$ and $h$, in that order.
+\begingroup\fontsize{8}{10}\selectfont
+\verbatiminput{../data/params.txt}
+\medskip
+\verbatiminput{../data/remote.txt}
+\endgroup
+
+\textbf{Scope.} This preprint proposes a computer-assisted proof. The accompanying repository contains the finite checks. The analytic argument and implementations require independent review. There is no end-to-end formalization of this theorem. ChatGPT assisted with the derivation, implementation and writing.
+
+\small
+[1] I. Bešević, \emph{Ten remote cycles for a quartic perturbation of a cubic seed}, \href{https://doi.org/10.5281/zenodo.25147324}{Zenodo 10.5281/zenodo.25147324}, 2026. The present note replaces the existential parameter step.
+
+[2] I. Bešević, \emph{Thirty hyperbolic limit cycles in a planar cubic family}, \href{https://github.com/ivan-fr/hilbert16-cubic-30/tree/a63e2633418c02035706d9a0f8ac935db63f2857}{proof and certificate, revision a63e263}, 2026. This cubic seed builds on A. Gerko's \href{https://hexagonmath.org/2612.01066v1}{cubic construction}.
+
+\newpage
+\normalsize
+\section*{7. Reproducing the certificate}
+The \href{https://github.com/ivan-fr/hilbert16-quartic-40}{verification repository} contains the exact input, the expanded field, independent programs and instructions for running them. The file \texttt{data/witness.tsv} records the parameters in decimal scientific notation. In order they are
+\begin{center}
+\texttt{delta = 1e-240}\qquad \texttt{eta = 0}\qquad \texttt{epsilon = 1e-120}.
+\end{center}
+The last entry $d$ is the fourth decimal on page 6. In \texttt{data/field.tsv}, a row $(c,i,j,a,b)$ adds $(a+b\sqrt d)x^iy^j$ to component $c$. Both components have fourteen nonzero terms. The arithmetic uses exact rational pairs.
+
+\textbf{Polynomial checks.} Python checks the pullback of $\dot y\,dx-\dot x\,dy$ in the quotient ring with $s^2=d$ for all three coordinate maps of Sections 3 and 4. Julia differentiates the Hamiltonian by an exact six-point stencil on degree-five polynomials and compares both components and the divergence on a $5\times5$ grid. Interpolation gives equality.
+
+For a homogeneous component $(f,g)$ of degree $m=1,\ldots,4$, Lean checks the values of $xg-yf$ and $f_x+g_y$ at $x=1$ and $y=0,\ldots,5$. Euler's formula gives $(m+1)$ times the degree-$(m+1)$ Hamiltonian term for the first expression. Six evaluations determine each homogeneous polynomial by interpolation. If the differences satisfy $xg-yf=0$, they have the form $(xR,yR)$. Zero divergence then gives $(m+1)R=0$. These last deductions explain the finite test.
+
+\textbf{Remote integration.} The columns of \texttt{data/taylor.tsv} give $m$ and the endpoints $a_m,a_m+1$ enclosing $10^{72}$ times the coefficient of $(X_*/16)^m$ of the discrete mean. Python uses 512-bit Arb balls, Julia a $2^{-768}$ dyadic grid. Both check Section 5 with their own arithmetic. A separate direct 4096-bit Arb evaluation tests the endpoints. Lean uses the lower endpoint polynomial. Its extra error on $|X_*|\le11$ is less than $4\cdot10^{-72}$ by geometric summation. The Lean calculation allows $10^{-58}$ for the value and twice that for the derivative, including the analytic tail. It translates to $X_*=j+z/100$ and clears denominators with $10^{72}1600^{52}$.
+
+\textbf{Counting.} Lean, Python and Julia check the enlarged intervals, the signs used for stability and every pair in \texttt{data/strip-pairs.tsv}. The fixed heights in \texttt{data/strips.tsv} use the original energy $H$. The remote heights use $E$ from Section 4.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Scale & Attracting & Repelling & Pairs within scale\\
+\midrule
+Fixed & 15 & 15 & 435\\
+Remote & 5 & 5 & 45\\
+\bottomrule
+\end{tabular}
+\end{center}
+The Lean proofs check finite statements from the supplied data. The contour and quadrature calculations, the analytic estimates and the return argument remain separate parts of the proof.
+\end{document}

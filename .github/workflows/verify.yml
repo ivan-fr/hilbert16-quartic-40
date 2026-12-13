@@ -7,9 +7,10 @@ jobs:
   python:
     outputs:
       digest: ${{ steps.pairs.outputs.digest }}
+      strips: ${{ steps.pairs.outputs.strips }}
     name: Python / Arb and mpmath intervals
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,21 +23,37 @@ jobs:
       - run: python python/sections.py
       - run: python python/critical.py
       - run: python -m unittest discover -s tests
+      - name: Check both expanded components, divergence and all three pullbacks
+        run: python python/field.py
       - run: python python/verify.py
+      - name: Cover both gradient domains and certify 30 moment derivatives
+        run: |
+          python -m python.cover
+          python -m python.hyperbolic | tee signs.txt
+      - name: Enclose 53 Taylor coefficients and ten full derivative strips
+        run: |
+          python python/disk.py > taylor.tsv
+          diff -u data/taylor.tsv taylor.tsv
+      - name: Direct 4096-bit Arb check of 20 remote faces
+        run: python python/disk.py --faces
       - name: Recompute 11 remote fluxes with 460-bit intervals
         run: python python/remote.py
-      - name: Check the 780 pair classifications
+      - name: Check both 780-pair reports and the multiplier margins
         id: pairs
         run: |
+          python python/explicit.py signs.txt > strips.tsv
+          diff -u data/strip-pairs.tsv strips.tsv
+          echo "strips=$(sha256sum strips.tsv | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           python -m python.pairs > report.csv
           diff -u data/pairs.csv report.csv
           echo "digest=$(sha256sum report.csv | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
   exact:
     outputs:
       digest: ${{ steps.pairs.outputs.digest }}
+      strips: ${{ steps.pairs.outputs.strips }}
     name: Julia / integer arcs and dyadic quadrature
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,24 +62,38 @@ jobs:
       - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
         with:
           version: '1.11'
+      - name: Interpolate both components and the divergence over the quadratic field
+        run: julia --startup-file=no julia/field.jl
       - run: julia --startup-file=no julia/verify.jl
+      - name: Check Bernstein gradient cover and 30 local moment systems
+        run: |
+          julia --startup-file=no julia/cover.jl
+          julia --startup-file=no julia/hyperbolic.jl | tee signs.txt
+      - name: Validate Taylor coefficients and derivative bounds on a 768-bit grid
+        run: |
+          julia --startup-file=no julia/disk.jl > taylor.tsv
+          diff -u data/taylor.tsv taylor.tsv
       - name: Enclose 11 remote fluxes on a dyadic grid
         run: |
           julia --startup-file=no julia/remote.jl > bounds.tsv
           diff -u data/bounds.tsv bounds.tsv
           cat bounds.tsv
-      - name: Check the 780 pair classifications
+      - name: Check both 780-pair reports and the multiplier margins
         id: pairs
         run: |
+          julia --startup-file=no julia/explicit.jl signs.txt > strips.tsv
+          diff -u data/strip-pairs.tsv strips.tsv
+          echo "strips=$(sha256sum strips.tsv | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           julia --startup-file=no julia/pairs.jl > report.csv
           diff -u data/pairs.csv report.csv
           echo "digest=$(sha256sum report.csv | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
   lean:
     outputs:
       digest: ${{ steps.pairs.outputs.digest }}
+      strips: ${{ steps.pairs.outputs.strips }}
     name: Lean kernel and axiom audit
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -78,14 +109,17 @@ jobs:
           lake env lean Audit.lean > actual.txt
           diff -u expected.txt actual.txt
           cat actual.txt
-      - name: Check the 780 pair classifications
+      - name: Check both 780-pair reports and the multiplier margins
         id: pairs
         run: |
+          (cd lean && lake env lean --run ExplicitReport.lean) > strips.tsv
+          diff -u data/strip-pairs.tsv strips.tsv
+          echo "strips=$(sha256sum strips.tsv | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           (cd lean && lake env lean --run Report.lean) > report.csv
           diff -u data/pairs.csv report.csv
           echo "digest=$(sha256sum report.csv | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
   pairs:
-    name: Coverage / 780 bracket pairs
+    name: Coverage / 40 stability labels and 780 disjoint strips
     needs: [python, exact, lean]
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -95,6 +129,9 @@ jobs:
           persist-credentials: false
       - name: Compare all three reports and check complete coverage
         env:
+          PYTHON_STRIPS: ${{ needs.python.outputs.strips }}
+          JULIA_STRIPS: ${{ needs.exact.outputs.strips }}
+          LEAN_STRIPS: ${{ needs.lean.outputs.strips }}
           PYTHON_HASH: ${{ needs.python.outputs.digest }}
           JULIA_HASH: ${{ needs.exact.outputs.digest }}
           LEAN_HASH: ${{ needs.lean.outputs.digest }}
@@ -106,6 +143,20 @@ jobs:
           data = Path("data/pairs.csv").read_bytes()
           for lang in ("PYTHON", "JULIA", "LEAN"):
               assert os.environ[lang + "_HASH"] == hashlib.sha256(data).hexdigest()
+          fixed = Path("data/strip-pairs.tsv").read_bytes()
+          for lang in ("PYTHON", "JULIA", "LEAN"):
+              assert os.environ[lang + "_STRIPS"] == hashlib.sha256(fixed).hexdigest()
+          strips = Path("data/strips.tsv").read_text().splitlines()[1:]
+          assert len(strips)==40
+          assert Counter(s.split()[-1] for s in strips)=={"attracting":20,"repelling":20}
+          rows = fixed.decode().splitlines()[1:]
+          why = Counter()
+          for (i,j), row in zip(itertools.combinations(range(1,41),2),rows,strict=True):
+              a,b,r = row.split()
+              assert (int(a),int(b))==(i,j)
+              assert r == ("spatial" if i<=30<j else "energy")
+              why[r]+=1
+          assert why == {"energy":480,"spatial":300}
           counts = Counter()
           for (i, j), row in zip(itertools.combinations(range(1, 41), 2), data.decode().splitlines(), strict=True):
               a, b, label = row.split(",")
@@ -113,14 +164,16 @@ jobs:
               counts[label] += 1
           assert counts == {"gap": 417, "touch": 53, "rectangle": 10, "scale": 300}
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
-              print("### 780/780 pairs classified", file=out)
-              print("Lean, Julia and Python agree on 417 strict gaps, 53 excluded endpoints, 10 rectangle separations and 300 cross-scale pairs.", file=out)
-              print("The analytic separation of the two scales is argued in Section 4 of the paper.", file=out)
+              print("### Explicit quartic certificate", file=out)
+              print("All three reports agree on 480 energy gaps and 300 spatial separations.", file=out)
+              print("The 40 strips give 20 attracting and 20 repelling labels.", file=out)
+              print("The analytic return argument is in Section 2 of the supplement.", file=out)
+              print("All 780 classifications for the original brackets also agree.", file=out)
           PYTHON
   paper:
     name: Paper / published and rebuilt numerical tables
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -128,10 +181,19 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended poppler-utils
-      - run: sha256sum -c data/SHA256SUMS && python3 tests/check_paper.py paper/main.pdf
+      - name: Check numerical inputs in both published PDFs
+        run: |
+          sha256sum -c data/SHA256SUMS
+          python3 tests/check_paper.py paper/main.pdf
+          python3 tests/check_paper.py paper/explicit.pdf
       - working-directory: paper
         run: |
-          pdflatex -no-shell-escape -halt-on-error main.tex
-          pdflatex -no-shell-escape -halt-on-error main.tex
-          if grep -E 'undefined references|Overfull' main.log; then exit 1; fi
-      - run: python3 tests/check_paper.py paper/main.pdf
+          for doc in main explicit; do
+            pdflatex -no-shell-escape -halt-on-error "$doc.tex"
+            pdflatex -no-shell-escape -halt-on-error "$doc.tex"
+            if grep -E 'undefined references|Overfull' "$doc.log"; then exit 1; fi
+          done
+      - name: Validate both freshly typeset papers
+        run: |
+          python3 tests/check_paper.py paper/main.pdf
+          python3 tests/check_paper.py paper/explicit.pdf

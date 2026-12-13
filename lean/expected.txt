@@ -12,3 +12,10 @@
 'angularBounds' depends on axioms: [propext]
 'strip' does not depend on any axioms
 'trapezoidBudget' does not depend on any axioms
+'Witness.coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Remote.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Remote.tenSlopes' depends on axioms: [propext]
+'Fixed.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.separation' depends on axioms: [propext]
+'Fixed.charts' depends on axioms: [propext]
+'Fixed.transfer' does not depend on any axioms

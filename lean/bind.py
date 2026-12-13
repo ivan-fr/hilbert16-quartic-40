@@ -36,3 +36,42 @@ if sys.argv[1:] == ["--write"]:
     target.write_text(source)
 elif target.read_text() != source:
     raise SystemExit("Lean input mismatch")
+
+# Bind the explicit witness independently of the original bracket tables.
+def rows(name):
+    return [s.split() for s in (data/name).read_text().splitlines()]
+
+
+def emit(name, typ, values):
+    return "def " + name + " : List (" + typ + ") := [\n  " + ",\n  ".join(map(str,values)) + "\n]\n"
+
+
+def field_number(s):
+    z = 12 * 10**900 * Fraction(s)
+    if z.denominator != 1:
+        raise ValueError("Invalid field denominator")
+    return int(z)
+
+
+triplet = rows("witness.tsv")
+assert [k for k,_ in triplet] == ["delta","eta","epsilon","d"]
+assert triplet[-1][1] == params[3]
+fixed = emit("triple", "Int", [scaled(a,240) for _,a in triplet[:3]])
+terms = rows("field.tsv")
+assert terms[0] == ["component","i","j","a","b"]
+fixed += emit("terms", "Nat × Nat × Nat × Int × Int",
+    [(("dx","dy").index(n),int(i),int(j),field_number(a),field_number(b)) for n,i,j,a,b in terms[1:]])
+fixed += emit("taylor", "Nat × Int × Int",
+    [tuple(map(int,t)) for t in rows("taylor.tsv")])
+fixed += emit("centers", "Nat × Nat × Int × Int",
+    [(int(i),families.index(n),scaled(h,90),scaled(r,90)) for i,n,h,r in rows("centers.tsv")])
+strips = rows("strips.tsv")
+assert strips[0] == ["id","family","lower_E","upper_E","stability"]
+fixed += emit("published", "Nat × Nat × Int × Int × Int",
+    [(int(i),(families+("Remote",)).index(n),scaled(a,186),scaled(b,186),
+      {"attracting":-1,"repelling":1}[s]) for i,n,a,b,s in strips[1:]])
+target = data.parent / "lean" / "FixedData.lean"
+if sys.argv[1:] == ["--write"]:
+    target.write_text(fixed)
+elif target.read_text() != fixed:
+    raise SystemExit("Fixed witness input mismatch")

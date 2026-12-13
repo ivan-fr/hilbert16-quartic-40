@@ -1,4 +1,5 @@
 import Quartic40
+import Explicit
 #print axioms orderedSigns
 #print axioms splitCount
 #print axioms totalCount
@@ -13,3 +14,10 @@ import Quartic40
 #print axioms angularBounds
 #print axioms strip
 #print axioms trapezoidBudget
+#print axioms Witness.coefficients
+#print axioms Remote.tail
+#print axioms Remote.tenSlopes
+#print axioms Fixed.stability
+#print axioms Fixed.separation
+#print axioms Fixed.charts
+#print axioms Fixed.transfer

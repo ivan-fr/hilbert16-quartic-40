@@ -1,7 +1,7 @@
 # Directed dyadic arithmetic. The only analytic input is the strip estimate
 # proved in the paper. No transcendental function or floating point is used.
 include("decimal.jl")
-const S = big(1) << 384
+const S = big(1) << (isdefined(@__MODULE__, :SERIES_BITS) ? SERIES_BITS : 384)
 const N = 4096
 struct Box
     lo::BigInt
