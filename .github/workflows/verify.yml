@@ -1,0 +1,137 @@
+name: Verify quartic 40
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  python:
+    outputs:
+      digest: ${{ steps.pairs.outputs.digest }}
+    name: Python / Arb and mpmath intervals
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sha256sum -c data/SHA256SUMS
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --only-binary=':all:' -r python/requirements.txt
+      - run: python python/sections.py
+      - run: python python/critical.py
+      - run: python -m unittest discover -s tests
+      - run: python python/verify.py
+      - name: Recompute 11 remote fluxes with 460-bit intervals
+        run: python python/remote.py
+      - name: Check the 780 pair classifications
+        id: pairs
+        run: |
+          python -m python.pairs > report.csv
+          diff -u data/pairs.csv report.csv
+          echo "digest=$(sha256sum report.csv | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  exact:
+    outputs:
+      digest: ${{ steps.pairs.outputs.digest }}
+    name: Julia / integer arcs and dyadic quadrature
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sha256sum -c data/SHA256SUMS
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
+        with:
+          version: '1.11'
+      - run: julia --startup-file=no julia/verify.jl
+      - name: Enclose 11 remote fluxes on a dyadic grid
+        run: |
+          julia --startup-file=no julia/remote.jl > bounds.tsv
+          diff -u data/bounds.tsv bounds.tsv
+          cat bounds.tsv
+      - name: Check the 780 pair classifications
+        id: pairs
+        run: |
+          julia --startup-file=no julia/pairs.jl > report.csv
+          diff -u data/pairs.csv report.csv
+          echo "digest=$(sha256sum report.csv | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  lean:
+    outputs:
+      digest: ${{ steps.pairs.outputs.digest }}
+    name: Lean kernel and axiom audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sha256sum -c data/SHA256SUMS && python3 lean/bind.py
+      - run: |
+          curl --proto '=https' -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - working-directory: lean
+        run: |
+          if grep -nE '\b(sorry|admit|native_decide|axiom|unsafe|partial|opaque)\b' *.lean; then exit 1; fi
+          lake build
+          lake env lean Audit.lean > actual.txt
+          diff -u expected.txt actual.txt
+          cat actual.txt
+      - name: Check the 780 pair classifications
+        id: pairs
+        run: |
+          (cd lean && lake env lean --run Report.lean) > report.csv
+          diff -u data/pairs.csv report.csv
+          echo "digest=$(sha256sum report.csv | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  pairs:
+    name: Coverage / 780 bracket pairs
+    needs: [python, exact, lean]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare all three reports and check complete coverage
+        env:
+          PYTHON_HASH: ${{ needs.python.outputs.digest }}
+          JULIA_HASH: ${{ needs.exact.outputs.digest }}
+          LEAN_HASH: ${{ needs.lean.outputs.digest }}
+        run: |
+          python3 - <<'PYTHON'
+          import hashlib, itertools, os
+          from collections import Counter
+          from pathlib import Path
+          data = Path("data/pairs.csv").read_bytes()
+          for lang in ("PYTHON", "JULIA", "LEAN"):
+              assert os.environ[lang + "_HASH"] == hashlib.sha256(data).hexdigest()
+          counts = Counter()
+          for (i, j), row in zip(itertools.combinations(range(1, 41), 2), data.decode().splitlines(), strict=True):
+              a, b, label = row.split(",")
+              assert (int(a), int(b)) == (i, j)
+              counts[label] += 1
+          assert counts == {"gap": 417, "touch": 53, "rectangle": 10, "scale": 300}
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              print("### 780/780 pairs classified", file=out)
+              print("Lean, Julia and Python agree on 417 strict gaps, 53 excluded endpoints, 10 rectangle separations and 300 cross-scale pairs.", file=out)
+              print("The analytic separation of the two scales is argued in Section 4 of the paper.", file=out)
+          PYTHON
+  paper:
+    name: Paper / published and rebuilt numerical tables
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended poppler-utils
+      - run: sha256sum -c data/SHA256SUMS && python3 tests/check_paper.py paper/main.pdf
+      - working-directory: paper
+        run: |
+          pdflatex -no-shell-escape -halt-on-error main.tex
+          pdflatex -no-shell-escape -halt-on-error main.tex
+          if grep -E 'undefined references|Overfull' main.log; then exit 1; fi
+      - run: python3 tests/check_paper.py paper/main.pdf

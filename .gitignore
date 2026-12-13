@@ -1,0 +1,9 @@
+.venv/
+.lake/
+__pycache__/
+.DS_Store
+*.olean
+*.aux
+*.log
+*.pdf
+!/paper/main.pdf

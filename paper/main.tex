@@ -1,0 +1,170 @@
+\documentclass[11pt]{article}
+\usepackage[margin=24mm,a4paper]{geometry}
+\usepackage{amsmath,amssymb,booktabs,verbatim}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Ten remote cycles for a quartic perturbation of a cubic seed}}
+\makeatletter
+\def\@oddhead{\normalfont\small QUARTIC VECTOR FIELDS\quad /\quad Research preprint\hfil 13 December 2026\qquad\thepage}
+\let\@evenhead\@oddhead
+\let\@oddfoot\@empty
+\makeatother
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,d}
+\begin{document}
+{\LARGE\bfseries Ten remote cycles for a quartic perturbation\\[4pt] of a cubic seed}\par
+{\large A computer-assisted argument for $H(4)\ge 40$}\par
+Ivan Bešević \quad $\cdot$ \quad Preprint for independent verification
+\medskip\hrule\medskip
+\textbf{Abstract.} A quintic term in a polynomial Hamiltonian can be small on five fixed annuli and decisive at distance of order $1/\delta$. We combine thirty sign changes of a cubic seed with ten more on a rescaled annulus. Eleven new area integrals are enclosed by integer computations and a uniform bound for angular quadrature. The argument gives existence with a specified order of small parameters. It does not specify their final numerical sizes.
+
+\section*{1. The construction}
+Write $w=(x,y)$, $J(a,b)=(-b,a)$ and $U w=(\sqrt d\,x,y-px)$. Use the exact decimals of Appendix A. Define
+\begin{align*}
+ H_2&=x^2-by^2, & H_3&=ux^3+vx^2y+y^3,\\
+ Q_4&=((y-px)(y-kx)-dx^2)^2+g^2x^2(y-px)^2, & H&=H_2+H_3-Q_4,\\
+ D_2&=Xx^2+Yxy+Ty^2, & \Psi&=C/2+(Lx+Ny)/3+D_2/4.
+\end{align*}
+For $z=r(\cos\theta,\sin\theta)$ set $P_5(z)=r^5P(\theta)$ and $B_3(z)=r^3B(\theta)$. The angular functions are linear combinations in the ordered basis
+\[
+ (\cos\theta,\sin\theta,\cos3\theta,\sin3\theta,\cos5\theta,\sin5\theta),
+\]
+using all six entries for $P$ and the first four for $B$. Each extension is polynomial since $r^m\cos(j\theta)$ is the real part of $(z_1+iz_2)^j(r^2)^{(m-j)/2}$ and likewise for sine. Consider
+\[
+ K_\delta(w)=H(w)+\delta P_5(Uw),\qquad
+ \boxed{\dot w=J\nabla K_\delta(w)+\varepsilon w\big(\Psi(w)+\eta/2+\delta B_3(Uw)/4\big).}
+\]
+\textbf{Claim.} For all sufficiently small $\delta>0$, one may choose arbitrarily small $\eta$ such that for every sufficiently small $\varepsilon>0$ the displayed field has at least forty distinct hyperbolic limit cycles. Its degree is exactly four. In particular its degree-four term cannot vanish identically, since its divergence has nonzero cubic part $5\varepsilon\delta B_3(Uw)/4$.
+
+For a regular Hamiltonian oval, the coefficient of $\varepsilon$ in its energy return is, up to orientation, the integral over the enclosed disk of
+\[
+ D_{\delta,\eta}=C+Lx+Ny+D_2+\eta+\tfrac54\delta B_3(Uw).
+\]
+Indeed for the perturbing field $(f,g_*)$ the coefficient is $\oint(f\dd y-g_*\dd x)$ by differentiation along the unperturbed motion. Green's formula and homogeneity give the density above. Orientation is fixed within a period annulus.
+
+\newpage
+\section*{2. Thirty brackets on the original scale}
+Gerko [1] constructs a cubic field. His bound for degree at most four follows by inclusion. Here we seek additional cycles in degree exactly four. We use the cubic seed of Bešević [2], obtained by continuation from Gerko's construction [1]. The input needed from [2] consists of strict first-order signs on regular ovals. No finite-$\varepsilon$ multiplier estimate from that work is required.
+
+\begin{center}\small
+\begin{tabular}{@{}lclrr@{}}
+\toprule
+Family & Range of $H$ & Section $(x,\text{range of } y)$ & First sign & Changes\\
+\midrule
+Pocket & $[-8\cdot10^{-6},-7.8125\cdot10^{-9}]$ & $0,(.05,.07)$ & $+$ & 10\\
+Outer & $[-1,-7.8125\cdot10^{-9}]$ & $0,(.85,1.5)$ & $+$ & 12\\
+Merged & $[2\cdot10^{-9},10^{-4}]$ & $0,(.85,1.5)$ & $+$ & 5\\
+Cap & $[37.6,110]$ & $10,(15,16)$ & $+$ & 2\\
+Far & $[-10^{73},-10^{71}]$ & $0,10^{18}(.5,4)$ & $-$ & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The signs follow the Hamiltonian orientation. Pocket uses successive halvings of its first height. Outer prepends $-1,-.01$ to Pocket's heights. Merged uses $2\cdot10^{-9},2\cdot10^{-8},2\cdot10^{-7},10^{-6},7\cdot10^{-6},10^{-4}$. Cap has the additional height $60$.
+
+\textbf{Regularity.} The quartic $Q_4$ is positive away from zero by its sum of squares. Hence $H$ is proper. At $x=0$ the only critical point is the origin since $H_x=2(p+k)y^3$. For $x\ne0$ write $H=\sum_{n=2}^4 x^nf_n(s)$ with $s=y/x$. The cross product $(A,E,F)$ of $(nf_n-sf_n')$ and $(f_n')$ is proportional to $(1,x,x^2)$ at a critical point unless both rows are dependent. Exact elimination in \texttt{critical.py} gives $\deg(E^2-AF)=8$ and $\gcd(E^2-AF,A)=1$, excluding dependence. Six real roots are isolated. At $x=E/A$ the only negative critical height lies between $-1$ and $-8\cdot10^{-6}$ inside $(-.04,.04)\times(0,.12)$. All positive candidates lie in $(10^{-4},37.6)$ or above $110$.
+
+The rectangle boundary is nonnegative for $H$. This separates Pocket from Outer and excludes the negative critical point from the Outer component. The section and boundary checks of [2] are replayed. Flow along $\nabla H/|\nabla H|^2$ thus continues the selected circles across the compact bands, and slightly farther. The other pairs of bands have disjoint energy ranges.
+
+\textbf{Checking the signs.} The integer verifier in [2] encloses successive arcs by polynomial graphs with a transverse derivative separated from zero. It checks each join, the flow orientation and an integral margin exceeding the total graph error. A positive multiple traversal does not alter a sign. We replay all 35 rows with the same exact parameter file. The 30 open brackets have 435 pairs, ten separated by the rectangle and the rest by energy.
+
+\textbf{Persistence.} In the enlarged annular charts the derivative of $H$ in the energy coordinate is one. On these fixed compact sets $K_\delta\to H$ in $C^2$. The implicit function theorem therefore continues the circles as graphs over the angular variable, uniformly in the chosen bands. Continuity of the integrals preserves the strict signs at $\eta=0$ for all sufficiently small $\delta>0$, even on the fixed Far band.
+
+\newpage
+\section*{3. A sixth annulus at a larger scale}
+Use $z=\delta Uw$ and multiply energy by $\delta^4$. On bounded $z$-sets the resulting Hamiltonian tends in $C^2$ to
+\[
+ K_*(z)=-r^4q(\theta)+r^5P(\theta),\quad
+ q=Q_4(U^{-1}e_\theta),\quad e_\theta=(\cos\theta,\sin\theta).
+\]
+The remaining terms are $\delta H_3(U^{-1}z)+\delta^2H_2(U^{-1}z)$. The area integral of $D_{\delta,0}$ multiplied by $\delta^4\sqrt d$ becomes the integral in $z$ of
+\[
+ r^2D(\theta)+\tfrac54r^3B(\theta)
+ +\delta (L,N)\cdot U^{-1}z+\delta^2 C,
+ \qquad D(\theta)=D_2(U^{-1}e_\theta).
+\]
+For $0<t<.03$ take the oval $K_*=-t^4$ given by $r=tR$, with
+\[
+ R^4(q-tPR)=1,\qquad 0<R<1.4.
+\]
+Existence and uniqueness in this range follow below. The radial derivative of $r^4(q-rP)$ is $r^3(4q-5rP)>0$ there. Thus the ovals are nested. Integration in polar coordinates gives the limiting disk integral divided by $2\pi t^4$ as
+\[
+ G(t)=\av{g_t},\qquad g_t=\tfrac14 R^4(D+tRB),\qquad
+ \av f=(2\pi)^{-1}\int_0^{2\pi} f(\theta)\dd\theta .
+\]
+The factor $5/4$ in the cubic density accounts for the coefficient of $tRB$.
+
+\textbf{Uniform analytic strip.} Set $a=(p-k)/\sqrt d$ and $b_0=(a^2+g^2/d-4)/8$. Direct expansion gives
+\[
+ q=1+b_0(1-\cos4\theta)-(a/2)\sin4\theta.
+\]
+The bounds $|b_0|<.216$, $|a/2|<.043$ hold by substitution. For $|\operatorname{Im}\theta|\le1/20$, the modulus of either harmonic of order $j$ is at most $\cosh(j/20)$. For $j=3,4,5$ use the respective upper bounds $1.02,1.03,1.04$, immediate from the Taylor series. The coefficient checks in both remote verifiers give
+\[
+ \operatorname{Re}q>.51,\qquad |P|<1.5,\qquad |B|<19,\qquad |D|<3 .
+\]
+For $|R|\le1.4$ the real part of $q-tPR$ exceeds $.447$. Its principal inverse fourth root maps this disk strictly inside itself with derivative modulus bounded by $.045/(4\cdot .447^{5/4})<.04$. Iteration from one converges uniformly to a periodic holomorphic function, positive on the real axis. Throughout the strip $|g_t|<4$.
+
+\textbf{Quadrature.} Shifting the Fourier coefficient contour vertically gives $|\widehat g_t(j)|\le4e^{-|j|/20}$. The average on $4096$ equispaced nodes retains only multiples of $4096$. Its error is therefore at most $8/(e^{4096/20}-1)<10^{-83}$.
+
+\newpage
+\section*{4. Eleven signs and a common field}
+Let $h$ be the final decimal in Appendix A and take $t_j=\sqrt{(j+1/2)h}$ for $0\le j\le10$. The table encloses $10^{58}G(t_j)$, including the strip error. All lower and upper bounds are integers.
+\begin{center}\small
+\begin{tabular}{@{}rrr@{}}
+\toprule $j$ & Lower & Upper\\\midrule
+$0$ & $1003419269775182760$ & $1003419269775182761$\\
+$1$ & $-52852572757235423$ & $-52852572757235422$\\
+$2$ & $9334172293098150$ & $9334172293098151$\\
+$3$ & $-3113808898031178$ & $-3113808898031177$\\
+$4$ & $1677969607724191$ & $1677969607724192$\\
+$5$ & $-1373951530706241$ & $-1373951530706240$\\
+$6$ & $1680579787098906$ & $1680579787098907$\\
+$7$ & $-3123503854848916$ & $-3123503854848915$\\
+$8$ & $9377799635186826$ & $9377799635186827$\\
+$9$ & $-53182201949252771$ & $-53182201949252770$\\
+$10$ & $1011247974845682304$ & $1011247974845682305$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Arithmetic.} The Julia verifier uses intervals with endpoints in $2^{-384}\mathbb Z$. It forms the unit rotation by ten half-angles from $\pi/2$ and generates successive nodes by complex multiplication. Products, square roots and reciprocals use integer floor and ceiling. At each node integer bisection with padding proposes endpoints $l,u$. The code separately checks $0<l<u<1.4$ and
+\[
+ l^4(q_{\rm hi}-l(tP)_{\rm lo})<1<
+ u^4(q_{\rm lo}-u(tP)_{\rm hi}).
+\]
+This brackets the real solution regardless of how the proposal was obtained. The verifier then evaluates $g_t$ by intervals. An independent check uses 460-bit mpmath intervals, direct trigonometry, the original sum of squares and Newton proposals with endpoint tests.
+
+\textbf{Combining scales.} The limiting outer band between the first and last of the eleven levels stays a positive distance from $z=0$. Its radial derivative is uniformly separated from zero. For all sufficiently small $\delta>0$ the entire band continues as radial graphs at scaled energies $-t^4$. The scaled densities converge uniformly on a disk containing the enclosed regions, so all eleven signs persist. In $w$ coordinates this annulus escapes every fixed compact set. Choose a single $\delta$ small enough for both constructions. This separates all $30\cdot10$ cross-scale pairs. The ten new brackets are mutually disjoint in $t$, accounting for the remaining 45 pairs.
+
+\textbf{Simple zeros.} Fix this $\delta$. In each annulus divide the unoriented disk integral by its positive area to get a real analytic function $A$ of the energy. Adding $\eta$ to the density replaces $A$ by $A+\eta$. Each function is nonconstant by its signs and analytic on a neighborhood of its compact band, so its critical values there form a finite set. Choose one arbitrarily small $\eta$ preserving all signs and avoiding the negatives of these values in all six bands. Each of the forty open brackets then contains a simple zero.
+
+The first-return displacement in energy divided by $\varepsilon$ extends analytically to the oriented integral at zero. The implicit function theorem continues forty selected simple zeros for one common sufficiently small $\varepsilon>0$. Their return derivatives are positive and differ from one. The resulting cycles are hyperbolic and distinct. Openness also gives rational quartic fields with this property, without specifying one.\hfill$\square$
+
+\newpage
+\section*{Appendix A. Exact input and reproduction}
+The following finite decimals are exact. The first block gives $p,k,g,d,u,v,b,L,N,X,Y,T,C$ in that order. The second gives six coefficients of $P$, four of $B$ and the spacing $h$.
+\begingroup\fontsize{8}{10}\selectfont
+\verbatiminput{../data/params.txt}
+\medskip
+\verbatiminput{../data/remote.txt}
+\endgroup
+\textbf{Independent replay.} The \href{https://github.com/ivan-fr/hilbert16-quartic-40}{companion repository} includes the seed data from [2] at commit
+\texttt{a63e2633418c02035706d9a0f8ac935db63f2857}. Run \texttt{julia/remote.jl} and \texttt{python/remote.py} for the new signs. The README lists all seed checks, including critical points with FLINT. Lean checks finite identities and pair classifications. The analytic passage to cycles requires the argument above.
+
+\textbf{How the coefficients were found.} Lagrange inversion with $R=q^{-1/4}(1-tRP/q)^{-1/4}$ gives, for $j\ge1$, the coefficient of $t^{2j}$ in $G$ as
+\[
+ \frac{(1+j/2)_{2j}}{(4+2j)(2j)!}
+ \left\langle\frac{DP^{2j}}{q^{1+5j/2}}+\frac{BP^{2j-1}}{q^{5j/2}}\right\rangle ,
+\]
+where $(x)_m$ denotes a rising factorial. Odd terms vanish by antipodal symmetry. A numerical search suppressed the first nine nonconstant coefficients and then adjusted the parameters by polynomial remainder interpolation in $t^2$. The proof uses the direct disk integrals instead of truncating this series.
+
+\textbf{Status.} This preprint presents an existence argument with reproducible finite checks. The analytic steps and the implementation require independent review. ChatGPT assisted with the construction, calculations and writing.
+
+\small
+[1] A. Gerko, \emph{A rational planar cubic vector field with exactly 30 limit cycles}, \href{https://hexagonmath.org/2612.01066v1}{Hexagon 2612.01066v1}, 2026, CC BY 4.0.
+
+[2] I. Bešević, \emph{Thirty hyperbolic limit cycles in a planar cubic family}, \href{https://github.com/ivan-fr/hilbert16-cubic-30/tree/a63e2633418c02035706d9a0f8ac935db63f2857}{paper, rational data and integer verifier}, 2026.
+\end{document}

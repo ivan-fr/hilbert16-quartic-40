@@ -1,0 +1,14 @@
+'orderedSigns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'splitCount' does not depend on any axioms
+'totalCount' does not depend on any axioms
+'coefficientBounds' depends on axioms: [propext]
+'radialWeight' depends on axioms: [propext, Quot.sound]
+'Separation.rectangle' depends on axioms: [propext]
+'Separation.classification' depends on axioms: [propext]
+'Separation.pairCertificate' depends on axioms: [propext]
+'outerSigns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'forty' depends on axioms: [propext]
+'angularData' depends on axioms: [propext]
+'angularBounds' depends on axioms: [propext]
+'strip' does not depend on any axioms
+'trapezoidBudget' does not depend on any axioms

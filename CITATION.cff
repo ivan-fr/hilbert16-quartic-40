@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite this repository when using the certificate."
+title: "Ten remote cycles for a quartic perturbation of a cubic seed"
+authors:
+  - family-names: Bešević
+    given-names: Ivan
+    orcid: "https://orcid.org/0009-0004-4124-1465"
+repository-code: "https://github.com/ivan-fr/hilbert16-quartic-40"
+license: MIT
