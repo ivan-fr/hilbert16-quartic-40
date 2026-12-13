@@ -1,6 +1,8 @@
 # H(4) ≥ 40 — an explicit quartic vector field
 
 [![Verify quartic 40](https://github.com/ivan-fr/hilbert16-quartic-40/actions/workflows/verify.yml/badge.svg)](https://github.com/ivan-fr/hilbert16-quartic-40/actions/workflows/verify.yml)
+[![Zenodo v2 DOI 10.5281/zenodo.25148325](https://zenodo.org/badge/DOI/10.5281/zenodo.25148325.svg)](https://doi.org/10.5281/zenodo.25148325 "Zenodo v2")
+
 [**Read the explicit construction (PDF)**](paper/explicit.pdf) · [LaTeX](paper/explicit.tex) · [Both polynomials](data/field.tsv) · [40 strips](data/strips.tsv) · [780 pairs](data/strip-pairs.tsv)
 
 **Ivan Bešević** · Research preprint · 13 December 2026
