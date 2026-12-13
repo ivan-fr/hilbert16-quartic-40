@@ -2,9 +2,11 @@
 from pathlib import Path
 from subprocess import check_output
 import sys
+import unicodedata
 
 text = check_output(["pdftotext", "-layout", sys.argv[1], "-"], text=True)
-rows = [line.replace("−", "-").split() for line in text.splitlines()]
+text = unicodedata.normalize("NFKC", text).replace("‐", "-").replace("−", "-")
+rows = [line.split() for line in text.splitlines()]
 bounds = [line.split() for line in Path("data/bounds.tsv").read_text().splitlines()]
 numbers = Path("data/params.txt").read_text().split() + Path("data/remote.txt").read_text().split()
 assert len(bounds) == 11 and len(numbers) == 24
