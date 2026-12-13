@@ -1,5 +1,6 @@
 import Quartic40
 import Explicit
+import RationalField
 #print axioms orderedSigns
 #print axioms splitCount
 #print axioms totalCount
@@ -21,3 +22,5 @@ import Explicit
 #print axioms Fixed.separation
 #print axioms Fixed.charts
 #print axioms Fixed.transfer
+#print axioms WitnessRational.coefficients
+#print axioms WitnessRational.budgets

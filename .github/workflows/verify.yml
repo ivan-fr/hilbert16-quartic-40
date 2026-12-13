@@ -24,7 +24,9 @@ jobs:
       - run: python python/critical.py
       - run: python -m unittest discover -s tests
       - name: Check both expanded components, divergence and all three pullbacks
-        run: python python/field.py
+        run: |
+          python python/field.py
+          python python/field_rational.py
       - run: python python/verify.py
       - name: Cover both gradient domains and certify 30 moment derivatives
         run: |
@@ -62,8 +64,11 @@ jobs:
       - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
         with:
           version: '1.11'
-      - name: Interpolate both components and the divergence over the quadratic field
-        run: julia --startup-file=no julia/field.jl
+      - name: Interpolate both components and the divergence over Q(sqrt(d)) and Q
+        run: |
+          julia --startup-file=no julia/sections.jl
+          julia --startup-file=no julia/field.jl
+          julia --startup-file=no julia/field_rational.jl
       - run: julia --startup-file=no julia/verify.jl
       - name: Check Bernstein gradient cover and 30 local moment systems
         run: |

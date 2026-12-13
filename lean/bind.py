@@ -75,3 +75,29 @@ if sys.argv[1:] == ["--write"]:
     target.write_text(fixed)
 elif target.read_text() != fixed:
     raise SystemExit("Fixed witness input mismatch")
+
+# Bind the purely rational quartic witness (over Q, zero sqrt(d)).
+def rational_field_number(s):
+    z = 12 * 10**1500 * Fraction(s)
+    if z.denominator != 1:
+        raise ValueError("Invalid rational field denominator")
+    return int(z)
+
+
+sqrt_d_rat = scaled((data / "sqrt_d_rat.txt").read_text().strip(), 220)
+rat_terms = rows("field-rational.tsv")
+assert rat_terms[0] == ["component", "i", "j", "value"]
+rat_src = f"def sqrtDRat : Int := {sqrt_d_rat}\n"
+rat_src += emit(
+    "rationalTerms",
+    "Nat × Nat × Nat × Int",
+    [
+        (("dx", "dy").index(n), int(i), int(j), rational_field_number(v))
+        for n, i, j, v in rat_terms[1:]
+    ],
+)
+rat_target = data.parent / "lean" / "RationalData.lean"
+if sys.argv[1:] == ["--write"]:
+    rat_target.write_text(rat_src)
+elif rat_target.read_text() != rat_src:
+    raise SystemExit("Rational witness input mismatch")

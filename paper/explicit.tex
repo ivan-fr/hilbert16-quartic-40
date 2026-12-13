@@ -20,7 +20,7 @@
 {\LARGE\bfseries An explicit quartic field with forty\\[3pt] hyperbolic limit cycles}\par
 Ivan Bešević \quad $\cdot$ \quad An explicit witness for $H(4)\ge 40$ \quad $\cdot$ \quad Supplement to [1]
 \medskip\hrule\medskip
-\textbf{Proposed result.} The single field below has at least twenty attracting and twenty repelling limit cycles. The argument combines the certified cubic moment estimates of [2] with a uniform derivative certificate for ten remote strips. It uses no generic choice of a regular value. It makes no claim that these cycles exhaust the periodic orbits.
+\textbf{Proposed result.} The single field below (and its purely rational counterpart over $\mathbb Q$ in Section~8) has at least twenty attracting and twenty repelling limit cycles. The argument combines the certified cubic moment estimates of [2] with a uniform derivative certificate for ten remote strips. It uses no generic choice of a regular value. It makes no claim that these cycles exhaust the periodic orbits.
 
 \section*{1. An exact choice for every coefficient}
 Put $w=(x,y)$, $J(a,b)=(-b,a)$ and $Uw=(\sqrt d\,x,y-px)$, with the positive root. Use the exact decimals on page 6. Define
@@ -210,5 +210,27 @@ Remote & 5 & 5 & 45\\
 \bottomrule
 \end{tabular}
 \end{center}
-The Lean proofs check finite statements from the supplied data. The contour and quadrature calculations, the analytic estimates and the return argument remain separate parts of the proof.
+The Lean proofs check finite statements from the supplied data. The contour and quadrature calculations, the analytic estimates and the return argument remain separate parts of the proof. Independently of the Python section and critical-point scripts, \texttt{julia/sections.jl} verifies monotonicity on all five seed sections via exact rational Bernstein coefficients and isolates all six real critical points of the degree-eight eliminant via an exact rational Sturm sequence.
+
+\section*{8. An explicit purely rational witness over $\mathbb Q$}
+The witness of Section~1 has coefficients in the real quadratic field $\mathbb Q(\sqrt d)$ solely through the linear map $Uw=(\sqrt d\,x,y-px)$. Let $r_d\in\mathbb Q$ be the exact $220$-digit decimal in \texttt{data/sqrt\_d\_rat.txt}, obtained by truncating $\sqrt d$. Exact integer checks in Lean, Julia and Python certify
+\[
+ \tfrac15 < r_d < \tfrac14, \qquad 0 < d - r_d^2 < 10^{-220}.
+\]
+Set $U_r w=(r_d x,y-px)$, $K_{\delta,r}=H+\delta P_5\circ U_r$, and define the purely rational quartic vector field
+\[
+ \boxed{\dot w=J\nabla K_{\delta,r}(w)+\eps\,w\big(\Psi(w)+\delta B_3(U_r w)/4\big),}
+\]
+with the same parameters $\delta=10^{-240}$, $\eta=0$, $\eps=10^{-120}$. Its $28$ exact rational coefficients are stored in \texttt{field-rational.tsv} (ten nonzero degree-four terms, nonzero cubic divergence $\eps(C+Lx+Ny+D_2+\tfrac54\delta B_3(U_r w))$). Three checkers verify the exact polynomial and its divergence over $\mathbb Q$: exact multivariate arithmetic in Python (\texttt{field\_rational.py}), exact $5\times5$ interpolation in Julia (\texttt{field\_rational.jl}), and homogeneous degree-$1\ldots4$ checks in Lean~4 (\texttt{RationalField.lean}).
+
+\textbf{Persistence of all forty hyperbolic cycles.}
+\begin{itemize}
+\item \emph{Fixed scale:} Because $0<r_d<1$, the row sums of $U_r$ remain bounded by $1$ and $2$. Hence the coefficient bounds $p_5=2\cdot3^5$ and $b_3=19\cdot3^3$ of Section~3 hold verbatim for $P_5\circ U_r$ and $B_3\circ U_r$, yielding $|\alpha_{\mathbb Q}-\alpha_0|<10^{-80}$ and $|D_{\mathbb Q}-D_0|,|\nabla(D_{\mathbb Q}-D_0)|<10^{-80}$ on all $30$ fixed strips with no change to Section~3.
+\item \emph{Remote scale:} Keep the exact same chart $z=\delta Uw$ and reference energy $E=-r^4q+r^5P$ of Section~4. Set $\tau=r_d/\sqrt d-1$, so $U_rU^{-1}z=((1+\tau)z_1,z_2)$. Since $d>4/100$ and $r_d>1/5$,
+\[
+ |\tau|=\frac{|r_d^2-d|}{\sqrt d\,(r_d+\sqrt d)}<\frac{25}{2}|r_d^2-d|<13\cdot10^{-220}.
+\]
+On $|z|_\infty\le1$, $P_5(z)$ and $B_3(z)$ have coefficient one-norms at most $2\cdot2^5=64$ and $19\cdot2^3=152$, and $|(1+\tau)^j-1|\le 8|\tau|$ for $1\le j\le5$ (resp.\ $\le4|\tau|$ for $1\le j\le3$). Thus $\Delta P_5(z)=P_5(U_rU^{-1}z)-P_5(z)$ satisfies $|d(\Delta P_5)|/\eps\le 5\sqrt2\cdot512|\tau|/\eps<4000|\tau|/\eps$, and $\Delta B_3(z)=B_3(U_rU^{-1}z)-B_3(z)$ contributes at most $2|\tau|$ to the form and $15|\tau|$ to the density and its gradient (using $1/\sqrt d<5$). Adding these terms to the Section~4 estimates (with the Euclidean bound $288\,\delta^2/\eps$ for $dH_2^*$), all three checkers verify that the total remote form and density/gradient corrections remain strictly below $10^{-80}$ (in fact $<10^{-95}$).
+\end{itemize}
+Therefore Section~2 applies verbatim to the purely rational field in \texttt{field-rational.tsv} on the exact same $40$ enlarged strips (\texttt{strips.tsv}) and $780$ disjoint pairs (\texttt{strip-pairs.tsv}), giving at least $40$ distinct hyperbolic limit cycles ($20$ attracting, $20$ repelling, $|\log\mu|>10^{-168}$) for an explicit planar quartic field over $\mathbb Q$.
 \end{document}

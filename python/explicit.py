@@ -41,7 +41,7 @@ def budgets(delta, eta, eps):
     assert Q("1.036")+large*Q("7.5")<2 and 3*large<1
     assert 18+30*large<20 and 21*10**7/small < 10**11
     assert 5*2*(108+2*19*2**3)*7 < 10**7
-    assert 10*(12*delta+delta**2)+(6**5*delta+144*delta**2)/eps < Q("1e-80")
+    assert 10*(12*delta+delta**2)+(6**5*delta+288*delta**2)/eps < Q("1e-80")
     assert 5*(36*delta+delta**2) < Q("1e-80")
     assert h*h*Q(".99")**2>Q("1e-9") and h*h/100>Q("1e-12")
     # Bounds propagate through the displacement and variational identities.

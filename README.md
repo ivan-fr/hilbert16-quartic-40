@@ -3,7 +3,7 @@
 [![Verify quartic 40](https://github.com/ivan-fr/hilbert16-quartic-40/actions/workflows/verify.yml/badge.svg)](https://github.com/ivan-fr/hilbert16-quartic-40/actions/workflows/verify.yml)
 [![Zenodo v2 DOI 10.5281/zenodo.25148325](https://zenodo.org/badge/DOI/10.5281/zenodo.25148325.svg)](https://doi.org/10.5281/zenodo.25148325 "Zenodo v2")
 
-[**Read the explicit construction (PDF)**](paper/explicit.pdf) · [LaTeX](paper/explicit.tex) · [Both polynomials](data/field.tsv) · [40 strips](data/strips.tsv) · [780 pairs](data/strip-pairs.tsv)
+[**Read the explicit construction (PDF)**](paper/explicit.pdf) · [LaTeX](paper/explicit.tex) · [Field over Q(√d)](data/field.tsv) · [Purely rational field over Q](data/field-rational.tsv) · [40 strips](data/strips.tsv) · [780 pairs](data/strip-pairs.tsv)
 
 **Ivan Bešević** · Research preprint · 13 December 2026
 
@@ -18,7 +18,7 @@ $$\dot x=-\partial_y K+\varepsilon x R, \qquad \dot y=\partial_x K+\varepsilon y
 
 The [fixed parameter file](data/witness.tsv) gives $\delta=10^{-240}$, $\eta=0$ and $\varepsilon=10^{-120}$, along with the exact decimal $d$. Use the positive square root.
 
-The [expanded coefficient table](data/field.tsv) is sufficient with $d$ to evaluate the field. Each row `component i j a b` adds $(a+b\sqrt d)x^iy^j$ to `dx` or `dy`. There are 14 nonzero terms per component. Preserve the fractions exactly. Binary64 rounding can erase the perturbation.
+The [expanded coefficient table](data/field.tsv) is sufficient with $d$ to evaluate the field over $\mathbb Q(\sqrt d)$. Each row `component i j a b` adds $(a+b\sqrt d)x^iy^j$ to `dx` or `dy`. There are 14 nonzero terms per component. In addition, [Section 8](paper/explicit.pdf) and [data/field-rational.tsv](data/field-rational.tsv) provide an **explicit purely rational quartic witness over $\mathbb Q$** (zero $\sqrt d$), obtained by replacing $\sqrt d$ in $U$ with the 220-digit rational approximation $r_d$ in [data/sqrt\_d\_rat.txt](data/sqrt_d_rat.txt) ($0 < d - r_d^2 < 10^{-220}$), which preserves all 40 enlarged strips and $|\log\mu|>10^{-168}$. Preserve the fractions exactly. Binary64 rounding can erase the perturbation.
 
 ## What the proof uses
 
@@ -37,7 +37,7 @@ The remaining 300 pairs are separated in space. In the coordinates $z=\delta Uw$
 
 | Check | Method |
 | --- | --- |
-| Exact field and divergence | Python/FLINT checks three polynomial pullbacks. Julia interpolates on a 5 × 5 rational grid. Lean checks the homogeneous components by six directions and their divergence. |
+| Exact field and divergence | Python/FLINT checks three polynomial pullbacks over $\mathbb Q(\sqrt d)$, and `python/field_rational.py` checks all 28 exact rational coefficients over $\mathbb Q$. Julia interpolates both fields on a 5 × 5 rational grid and independently verifies all 5 seed sections (Bernstein) and critical points (Sturm) in `julia/sections.jl`. Lean checks both homogeneous fields (`Field.lean`, `RationalField.lean`) and their divergences. |
 | Fixed scale | Python/Arb and Julia independently cover the gradient domains and replay the arc and moment certificates at 30 centers. |
 | Remote scale | Python/Arb at 512 bits and Julia on a 768-bit dyadic grid reproduce all [53 Taylor coefficient intervals](data/taylor.tsv). Both verify the slope on each of ten full strips. A separate direct 4096-bit Arb calculation checks 20 endpoints. |
 | Stability and separation | Lean, Julia and Python check the finite error budgets, all 40 labels and all 780 enlarged-strip comparisons. A final job compares their reports and checks coverage. |
@@ -59,6 +59,7 @@ python -m pip install --only-binary=:all: -r python/requirements.txt
 out=$(mktemp -d)
 python -m unittest discover -s tests
 python python/field.py
+python python/field_rational.py
 python python/sections.py
 python python/critical.py
 python python/verify.py
@@ -70,7 +71,9 @@ python python/disk.py --faces
 python python/explicit.py "$out/py.signs" > "$out/py.strips"
 python -m python.pairs > "$out/py.csv"
 
+julia --startup-file=no julia/sections.jl
 julia --startup-file=no julia/field.jl
+julia --startup-file=no julia/field_rational.jl
 julia --startup-file=no julia/verify.jl
 julia --startup-file=no julia/cover.jl
 julia --startup-file=no julia/hyperbolic.jl > "$out/jl.signs"

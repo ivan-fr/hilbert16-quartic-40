@@ -2,4 +2,4 @@ name = "quartic40"
 defaultTargets = ["Quartic40"]
 [[lean_lib]]
 name = "Quartic40"
-roots = ["Input", "Pairs", "Quartic40", "FixedData", "Field", "Slope", "Explicit"]
+roots = ["Input", "Pairs", "Quartic40", "FixedData", "Field", "Slope", "Explicit", "RationalData", "RationalField"]
